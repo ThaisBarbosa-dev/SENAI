@@ -1,0 +1,52 @@
+O **`LEFT JOIN`** (ou *Left Outer Join*) é um tipo de junção no SQL que combina linhas de **duas ou mais tabelas** com base em uma condição (`ON`), **mantendo sempre todos os registros da tabela da esquerda** — mesmo que não exista nenhum registro correspondente na tabela da direita.
+
+Quando não há correspondência na tabela da direita, o SQL preenche as colunas dela com **`NULL`**.
+
+---
+
+### Por que o `LEFT JOIN` é tão útil?
+
+Compare com o **`INNER JOIN`**, que só retorna linhas quando existe correspondência nas **duas** tabelas:
+
+* **`INNER JOIN`:** "Me mostre apenas quem tem correspondência dos dois lados."
+* **`LEFT JOIN`:** "Me mostre **tudo da tabela da esquerda** e, se tiver algo correspondente na direita, traga junto; se não tiver, deixe `NULL`."
+
+---
+
+### Exemplo prático com a Loja RockStyle
+
+Imagine que você quer listar **todos os clientes** cadastrados e ver quais vendas cada um já fez. Se um cliente novo ainda não comprou nada:
+
+* Com `INNER JOIN`, esse cliente **desapareceria** do resultado.
+* Com `LEFT JOIN`, ele **continua aparecendo**, com `NULL` nos dados da venda:
+
+```sql
+SELECT 
+    c.nome_cliente,
+    v.id_venda,
+    v.data_venda
+FROM clientes c
+LEFT JOIN vendas v ON c.id_cliente = v.id_cliente;
+
+```
+
+No catálogo de produtos que montamos antes, o `LEFT JOIN` também é essencial porque uma **guitarra** não tem `tamanho` (`detalhes_roupas`), e uma **camiseta** não tem `personalizacao` (`detalhes_instrumentos`). Com `LEFT JOIN`, todos os produtos aparecem na mesma consulta, preenchendo com `NULL` apenas o que não se aplica àquele tipo de item.
+
+---
+
+### Dica extra: achar quem "não tem" correspondência
+
+Um truque clássico de quem trabalha com banco de dados é usar `LEFT JOIN` + `WHERE ... IS NULL` para encontrar registros da esquerda que **não têm** ligação na direita — por exemplo, **clientes que nunca fizeram nenhuma compra**:
+
+```sql
+SELECT 
+    c.id_cliente,
+    c.nome_cliente,
+    c.email
+FROM clientes c
+LEFT JOIN vendas v ON c.id_cliente = v.id_cliente
+WHERE v.id_venda IS NULL;
+
+```
+
+Se quiser, podemos testar esse `LEFT JOIN` direto nas tabelas da **Loja RockStyle** ou comparar com `RIGHT JOIN` e `INNER JOIN` na prática.
