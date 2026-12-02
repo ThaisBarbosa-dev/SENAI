@@ -1,0 +1,1637 @@
+/* =========================================================
+   ROCKLIFE STORE — ESTILO PRINCIPAL
+   ========================================================= */
+
+/* PASSO 1: Ordem das camadas do CSS */
+@layer reset, base, layout, components, auth, responsive;
+
+
+/* =========================================================
+   PASSO 2: RESET
+   ========================================================= */
+
+@layer reset {
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  img {
+    display: block;
+    max-width: 100%;
+  }
+
+  button,
+  input {
+    font: inherit;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+}
+
+
+/* =========================================================
+   PASSO 3: CONFIGURAÇÕES GERAIS
+   ========================================================= */
+
+@layer base {
+
+  :root {
+    color-scheme: dark;
+
+    --color-bg: #090909;
+    --color-surface: #111111;
+    --color-card: #171717;
+    --color-card-hover: #1d1d1d;
+
+    --color-text: #f5f5f5;
+    --color-muted: #a3a3a3;
+
+    --color-line: rgb(255 255 255 / 9%);
+
+    --color-accent: #e11d2e;
+    --color-accent-hover: #be1523;
+    --color-accent-soft: rgb(225 29 46 / 13%);
+
+    --color-white: #ffffff;
+
+    --radius-sm: 8px;
+    --radius-md: 14px;
+    --radius-lg: 22px;
+
+    --shadow-card: 0 18px 45px rgb(0 0 0 / 28%);
+    --shadow-red: 0 14px 35px rgb(225 29 46 / 16%);
+
+    --content-width: 1280px;
+    --page-gutter: clamp(18px, 5vw, 76px);
+
+    --transition: 220ms ease;
+  }
+
+
+  body {
+    min-width: 320px;
+    background: var(--color-bg);
+    color: var(--color-text);
+
+    font-family:
+      Inter,
+      ui-sans-serif,
+      system-ui,
+      -apple-system,
+      BlinkMacSystemFont,
+      "Segoe UI",
+      sans-serif;
+
+    font-size: 20px;
+    line-height: 1.75;
+
+    -webkit-font-smoothing: antialiased;
+  }
+
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+
+  p {
+    color: var(--color-muted);
+  }
+
+
+  button {
+    border: 0;
+    cursor: pointer;
+  }
+
+
+  input {
+    min-width: 0;
+  }
+
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-white);
+  }
+
+}
+
+
+/* =========================================================
+   PASSO 4: ESTRUTURA DA PÁGINA
+   ========================================================= */
+
+@layer layout {
+
+  /* Cabeçalho */
+  body>header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+
+    display: grid;
+    grid-template-columns: auto minmax(220px, 1fr) auto;
+
+    align-items: center;
+
+    gap: clamp(18px, 3vw, 42px);
+
+    padding: 18px var(--page-gutter);
+
+    background: rgb(9 9 9 / 92%);
+
+    border-bottom: 39px solid var(--color-line);
+
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(28px);
+  }
+
+
+  /* Navegação */
+  body>nav {
+    padding: 13px var(--page-gutter);
+
+    background: var(--color-surface);
+
+    border-bottom: 1px solid var(--color-line);
+  }
+
+
+  body>nav ul {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    flex-wrap: wrap;
+
+    gap: 10px clamp(26px, 3.5vw, 39px);
+
+    max-width: var(--content-width);
+
+    margin-inline: auto;
+
+    padding: 0;
+
+    list-style: none;
+  }
+
+
+  /* Conteúdo principal */
+  main {
+    width: min(100% - (var(--page-gutter) * 2),
+        var(--content-width));
+
+    margin-inline: auto;
+  }
+
+
+  /* Espaçamento das seções */
+  main>section {
+    padding-block: clamp(54px, 7vw, 92px);
+
+    scroll-margin-top: 130px;
+  }
+
+
+  /* Rodapé */
+  body>footer {
+    padding: 64px var(--page-gutter) 24px;
+  }
+
+}
+
+
+/* =========================================================
+   PASSO 5: COMPONENTES VISUAIS
+   ========================================================= */
+
+@layer components {
+
+
+  /* =====================================================
+     LOGOTIPO
+     ===================================================== */
+
+  body>header>div:first-child>a {
+    display: inline-flex;
+
+    align-items: baseline;
+
+    gap: 9px;
+
+    white-space: nowrap;
+  }
+
+
+  body>header h1 {
+    color: var(--color-accent);
+
+    font-size: clamp(5px, 4.5vw, 44px);
+
+    font-weight: 950;
+
+    letter-spacing: 0.09em;
+
+    line-height: 1;
+  }
+
+
+  body>header>div:first-child h3,
+  body>header>div:first-child span {
+    color: var(--color-muted);
+
+    font-size: 29px;
+
+    font-weight: 800;
+
+    letter-spacing: 0.35em;
+
+    text-transform: uppercase;
+  }
+
+
+
+  /* =====================================================
+     FORMULÁRIO DE BUSCA
+     ===================================================== */
+
+  body>header>div:nth-child(2) form {
+    display: flex;
+
+    gap: 9px;
+
+    width: 100%;
+
+    max-width: 560px;
+
+    margin-inline: auto;
+  }
+
+
+  body>header input {
+    width: 100%;
+
+    min-height: 46px;
+
+    padding: 11px 16px;
+
+    color: var(--color-text);
+
+    background: #1a1a1a;
+
+    border: 1px solid #303030;
+
+    border-radius: 999px;
+
+    outline: none;
+
+    transition:
+      border-color var(--transition),
+      box-shadow var(--transition),
+      background var(--transition);
+  }
+
+
+  body>header input::placeholder {
+    color: #777777;
+  }
+
+
+  body>header input:focus {
+    background: #202020;
+
+    border-color: var(--color-accent);
+
+    box-shadow: 0 0 0 4px var(--color-accent-soft);
+  }
+
+
+
+  /* =====================================================
+     BOTÕES PRINCIPAIS
+     ===================================================== */
+
+  body>header button,
+  #instrumentos article button,
+  #roupas article button {
+    min-height: 44px;
+
+    padding: 11px 19px;
+
+    color: var(--color-white);
+
+    background: var(--color-accent);
+
+    border: 1px solid var(--color-accent);
+
+    border-radius: var(--radius-sm);
+
+    font-size: 12px;
+
+    font-weight: 850;
+
+    letter-spacing: 0.07em;
+
+    text-transform: uppercase;
+
+    transition:
+      background var(--transition),
+      border-color var(--transition),
+      color var(--transition),
+      transform var(--transition),
+      box-shadow var(--transition);
+  }
+
+
+  body>header button:hover,
+  #instrumentos article button:hover,
+  #roupas article button:hover {
+    background: var(--color-accent-hover);
+
+    border-color: var(--color-accent-hover);
+
+    box-shadow: var(--shadow-red);
+
+    transform: translateY(-2px);
+  }
+
+
+
+  /* =====================================================
+     MENU DO USUÁRIO
+     ===================================================== */
+
+  body>header>nav ul {
+    display: flex;
+
+    align-items: center;
+    justify-content: flex-end;
+
+    gap: 18px;
+
+    padding: 0;
+
+    list-style: none;
+
+    white-space: nowrap;
+  }
+
+
+  body>header>nav a {
+    color: #c5c5c5;
+
+    font-size: 20px;
+
+    font-weight: 700;
+
+    transition: color var(--transition);
+  }
+
+
+  body>header>nav a:hover,
+  body>nav a:hover {
+    color: var(--color-accent);
+  }
+
+
+  body>nav a {
+    display: inline-block;
+
+    color: #fffbfb;
+
+    font-size: 16px;
+
+    font-weight: 800;
+
+    letter-spacing: 0.075em;
+
+    text-transform: uppercase;
+
+    transition:
+      color var(--transition),
+      transform var(--transition);
+  }
+
+
+  body>nav a:hover {
+    transform: translateY(-1px);
+  }
+
+
+
+  /* =====================================================
+     BANNER PRINCIPAL
+     ===================================================== */
+
+  body>section:first-of-type {
+    padding: 30px var(--page-gutter) 8px;
+  }
+
+
+  body>section:first-of-type>article {
+    position: relative;
+
+    isolation: isolate;
+
+    display: flex;
+
+    min-height: clamp(390px, 48vw, 570px);
+
+    flex-direction: column;
+
+    align-items: flex-start;
+    justify-content: center;
+
+    overflow: hidden;
+
+    padding: clamp(30px, 7vw, 92px);
+
+    background: #151515;
+
+    border: 1px solid var(--color-line);
+
+    border-radius: var(--radius-lg);
+
+    box-shadow: var(--shadow-card);
+
+    text-align: left;
+  }
+
+
+  body>section:first-of-type>article::after {
+    position: absolute;
+
+    z-index: -1;
+
+    background: linear-gradient(90deg,
+        rgb(0 0 0 / 88%) 0%,
+        rgb(0 0 0 / 58%) 48%,
+        rgb(0 0 0 / 12%) 100%);
+
+    content: "";
+
+    inset: 0;
+  }
+
+
+  body>section:first-of-type>article>img {
+    position: absolute;
+
+    z-index: -2;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    object-position: center;
+
+    inset: 0;
+
+    transition: transform 700ms ease;
+  }
+
+
+  body>section:first-of-type>article:hover>img {
+    transform: scale(1.035);
+  }
+
+
+  body>section:first-of-type>article h2 {
+    max-width: 760px;
+
+    margin: 0 0 16px;
+
+    color: var(--color-white);
+
+    font-size: clamp(32px, 4vw, 62px);
+
+    font-weight: 950;
+
+    letter-spacing: -0.045em;
+
+    line-height: 1.06;
+
+    text-align: left;
+  }
+
+
+  body>section:first-of-type>article p {
+    max-width: 560px;
+
+    margin-bottom: 26px;
+
+    color: #dddddd;
+
+    font-size: clamp(19px, 1.9vw, 20px);
+  }
+
+
+  body>section:first-of-type>article>a {
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    min-height: 48px;
+
+    padding: 12px 23px;
+
+    color: white;
+
+    background: var(--color-accent);
+
+    border: 1px solid var(--color-accent);
+
+    border-radius: var(--radius-sm);
+
+    font-size: 16px;
+
+    font-weight: 900;
+
+    letter-spacing: 0.08em;
+
+    text-transform: uppercase;
+
+    transition: var(--transition);
+  }
+
+
+  body>section:first-of-type>article>a:hover {
+    background: var(--color-accent-hover);
+
+    transform: translateY(-3px);
+
+    box-shadow: var(--shadow-red);
+  }
+
+
+
+  /* =====================================================
+     TÍTULOS DAS SEÇÕES
+     ===================================================== */
+
+  section h2 {
+    margin-bottom: 34px;
+
+    color: var(--color-text);
+
+    font-size: clamp(35px, 3vw, 36px);
+
+    font-weight: 900;
+
+    letter-spacing: -0.035em;
+
+    line-height: 1.15;
+
+    text-align: center;
+
+    text-transform: uppercase;
+  }
+
+
+  section h2::after {
+    display: block;
+
+    width: 54px;
+    height: 4px;
+
+    margin: 15px auto 0;
+
+    background: var(--color-accent);
+
+    border-radius: 999px;
+
+    content: "";
+  }
+
+
+
+  /* =====================================================
+     CATEGORIAS EM DESTAQUE
+     ===================================================== */
+
+  body>section:nth-of-type(2)>div {
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 24px;
+
+    max-width: var(--content-width);
+
+    margin-inline: auto;
+  }
+
+
+  body>section:nth-of-type(2)>div>article {
+    overflow: hidden;
+
+    padding: 15px;
+
+    background: var(--color-card);
+
+    border: 2px solid var(--color-line);
+
+    border-radius: var(--radius-md);
+
+    transition:
+      transform var(--transition),
+      border-color var(--transition),
+      box-shadow var(--transition);
+  }
+
+
+  body>section:nth-of-type(2)>div>article:hover {
+    border-color: rgb(225 29 46 / 55%);
+
+    box-shadow: var(--shadow-card);
+
+    transform: translateY(-5px);
+  }
+
+
+  body>section:nth-of-type(2)>div>article img {
+    width: 100%;
+
+    height: clamp(180px, 22vw, 270px);
+
+    object-fit: cover;
+
+    border-radius: 9px;
+  }
+
+
+  body>section:nth-of-type(2)>div>article h3 {
+    margin: 17px 3px 5px;
+
+    font-size: 22px;
+
+    font-weight: 850;
+  }
+
+
+  body>section:nth-of-type(2)>div>article p {
+    margin: 0 3px 13px;
+
+    font-size: 21px;
+  }
+
+
+  body>section:nth-of-type(2)>div>article a {
+    display: inline-block;
+
+    margin: 0 3px 4px;
+
+    color: #df0808;
+
+    font-size: 20px;
+
+    font-weight: 800;
+  }
+
+
+  body>section:nth-of-type(2)>div>article a:hover {
+    color: white;
+  }
+
+
+
+  /* =====================================================
+     GRADE DE PRODUTOS
+     ===================================================== */
+
+  #instrumentos>div,
+  #roupas>div {
+    display: grid;
+
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    gap: 22px;
+  }
+
+
+  #instrumentos article,
+  #roupas article {
+    display: flex;
+
+    min-width: 0;
+
+    flex-direction: column;
+
+    align-items: stretch;
+
+    overflow: hidden;
+
+    padding: 14px;
+
+    background: linear-gradient(160deg,
+        #1b1b1b,
+        #121212 75%);
+
+    border: 1px solid var(--color-line);
+
+    border-radius: var(--radius-md);
+
+    box-shadow: 0 5px 20px rgb(0 0 0 / 12%);
+
+    transition:
+      transform var(--transition),
+      border-color var(--transition),
+      box-shadow var(--transition),
+      background var(--transition);
+  }
+
+
+  #instrumentos article:hover,
+  #roupas article:hover {
+    background: var(--color-card-hover);
+
+    border-color: rgba(248, 9, 9, 0.55);
+
+    box-shadow: var(--shadow-card), var(--shadow-red);
+
+    transform: translateY(-6px);
+  }
+
+
+  #instrumentos article>img,
+  #roupas article>img {
+    width: 100%;
+
+    aspect-ratio: 4 / 3;
+
+    object-fit: cover;
+
+    background: #242424;
+
+    border-radius: 9px;
+
+    transition: transform 400ms ease;
+  }
+
+
+  #instrumentos article:hover>img,
+  #roupas article:hover>img {
+    transform: scale(1.025);
+  }
+
+
+
+  /* =====================================================
+     ETIQUETA DA CATEGORIA NOS PRODUTOS
+     ===================================================== */
+
+  #instrumentos article>span,
+  #roupas article>span {
+    align-self: flex-start;
+
+    margin: 15px 0 9px;
+
+    padding: 4px 9px;
+
+    color: #ff7780;
+
+    background: var(--color-accent-soft);
+
+    border: 1px solid rgb(225 29 46 / 20%);
+
+    border-radius: 999px;
+
+    font-size: 12px;
+
+    font-weight: 900;
+
+    letter-spacing: 0.11em;
+
+    text-transform: uppercase;
+  }
+
+
+
+  /* =====================================================
+     TÍTULO, DESCRIÇÃO E PREÇO DOS PRODUTOS
+     ===================================================== */
+
+  #instrumentos article h3,
+  #roupas article h3 {
+    margin-bottom: 9px;
+
+    color: var(--color-text);
+
+    font-size: 19px;
+
+    font-weight: 800;
+
+    line-height: 1.4;
+  }
+
+
+  #instrumentos article p,
+  #roupas article p {
+    margin-bottom: 10px;
+
+    color: var(--color-muted);
+
+    font-size: 12px;
+
+    line-height: 1.65;
+  }
+
+
+  #instrumentos article p:has(s),
+  #roupas article p:has(s) {
+    margin-bottom: 0;
+
+    color: #f7f4f4;
+
+    font-size: 13px;
+  }
+
+
+  #instrumentos article strong,
+  #roupas article strong {
+    color: #ff5965;
+
+    font-size: 21px;
+
+    font-weight: 900;
+
+    letter-spacing: -0.025em;
+  }
+
+
+
+  /* =====================================================
+     BOTÃO ADICIONAR AO CARRINHO
+     ===================================================== */
+
+  #instrumentos article button,
+  #roupas article button {
+    width: 100%;
+
+    margin-top: auto;
+
+    padding-inline: 10px;
+  }
+
+
+
+  /* =====================================================
+     RODAPÉ
+     ===================================================== */
+
+  body>footer {
+    background: #060606;
+  }
+
+
+  body>footer>div:first-child {
+    display: grid;
+
+    grid-template-columns: 1.4fr 1fr 1fr 0.8fr;
+
+    gap: 38px;
+
+    max-width: var(--content-width);
+
+    margin-inline: auto;
+  }
+
+
+  body>footer h3 {
+    margin-bottom: 12px;
+
+    color: var(--color-accent);
+
+    font-size: 25px;
+
+    font-weight: 950;
+
+    letter-spacing: 0.06em;
+  }
+
+
+  body>footer h4 {
+    margin-bottom: 16px;
+
+    color: var(--color-text);
+
+    font-size: 19px;
+
+    font-weight: 850;
+
+    letter-spacing: 0.06em;
+
+    text-transform: uppercase;
+  }
+
+
+  body>footer p,
+  body>footer a {
+    color: #940d0d;
+
+    font-size: 16px;
+
+    line-height: 1.9;
+  }
+
+
+  body>footer ul {
+    display: grid;
+
+    gap: 8px;
+
+    padding: 0;
+
+    list-style: none;
+  }
+
+
+  body>footer a:hover {
+    color: #ff6974;
+  }
+
+
+  body>footer hr {
+    max-width: var(--content-width);
+
+    margin: 42px auto 20px;
+
+    border: 0;
+
+    border-top: 1px solid var(--color-line);
+  }
+
+
+  body>footer>div:last-child {
+    max-width: var(--content-width);
+
+    margin-inline: auto;
+
+    text-align: center;
+  }
+
+
+
+  /* =====================================================
+     ACESSIBILIDADE: FOCO PELO TECLADO
+     ===================================================== */
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible {
+    outline: 3px solid #ff6974;
+
+    outline-offset: 3px;
+  }
+
+
+
+  /* =====================================================
+     TEXTO VISÍVEL APENAS PARA LEITORES DE TELA
+     ===================================================== */
+
+  .sr-only {
+    position: absolute;
+
+    width: 1px;
+    height: 1px;
+
+    padding: 0;
+
+    margin: -1px;
+
+    overflow: hidden;
+
+    clip: rect(0, 0, 0, 0);
+
+    white-space: nowrap;
+
+    border: 0;
+  }
+
+
+
+  /* =====================================================
+     TERMOS LEGAIS
+     ===================================================== */
+
+  #termos-legais .legal-grid {
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 22px;
+  }
+
+
+  #termos-legais .legal-card {
+    padding: 24px;
+
+    background: var(--color-card);
+
+    border: 1px solid var(--color-line);
+
+    border-radius: var(--radius-md);
+  }
+
+
+  #termos-legais .legal-card h3 {
+    margin-bottom: 12px;
+
+    color: var(--color-text);
+
+    font-size: 18px;
+
+    font-weight: 800;
+  }
+
+
+  #termos-legais .legal-card p {
+    margin-bottom: 10px;
+
+    font-size: 14px;
+
+    line-height: 1.65;
+  }
+
+
+  #termos-legais .legal-card p:last-child {
+    margin-bottom: 0;
+  }
+
+}
+
+
+/* =========================================================
+   PASSO 6: ÁREA RESERVADA PARA AUTENTICAÇÃO
+   ========================================================= */
+
+@layer auth {
+  /* Adicione aqui os estilos de login e cadastro, se necessário. */
+}
+
+
+/* =========================================================
+   PASSO 7: RESPONSIVIDADE ORIGINAL
+   ========================================================= */
+
+@layer responsive {
+
+  @media (max-width: 768px) {
+
+    #termos-legais .legal-grid {
+      grid-template-columns: 1fr;
+    }
+
+  }
+
+}
+
+
+
+/* =========================================================
+   ROCKLIFE STORE — NAVEGAÇÃO E INDICADOR DE CATEGORIA
+   ========================================================= */
+
+
+/* Cabeçalho sem a barra de pesquisa.
+   O menu de atalhos será utilizado para navegar pelas categorias. */
+
+body>header {
+  position: relative;
+
+  z-index: 10;
+
+  grid-template-columns: auto minmax(0, 1fr);
+
+  border-bottom: 1px solid var(--color-line);
+}
+
+
+body>header>nav {
+  justify-self: end;
+}
+
+
+
+/* =====================================================
+   MENU DE CATEGORIAS FIXO
+   ===================================================== */
+
+body>nav.category-nav {
+  position: sticky;
+
+  top: 0;
+
+  z-index: 100;
+
+  padding: 12px var(--page-gutter) 14px;
+
+  background: rgb(17 17 17 / 96%);
+
+  border-bottom: 1px solid var(--color-line);
+
+  box-shadow: 0 10px 25px rgb(0 0 0 / 20%);
+
+  backdrop-filter: blur(14px);
+
+  -webkit-backdrop-filter: blur(14px);
+}
+
+
+
+/* =====================================================
+   INDICADOR DA CATEGORIA ATUAL
+   ===================================================== */
+
+.category-nav__status {
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  flex-wrap: wrap;
+
+  gap: 4px 14px;
+
+  max-width: var(--content-width);
+
+  margin: 0 auto 10px;
+
+  text-align: center;
+}
+
+
+.category-nav__status p {
+  color: var(--color-muted);
+
+  font-size: 14px;
+
+  font-weight: 650;
+
+  line-height: 1.4;
+}
+
+
+.category-nav__status strong {
+  color: #ff5965;
+
+  font-size: 16px;
+
+  font-weight: 900;
+}
+
+
+.category-nav__status>span {
+  color: #858585;
+
+  font-size: 12px;
+
+  font-weight: 650;
+}
+
+
+
+/* =====================================================
+   LINKS DO MENU DE CATEGORIAS
+   ===================================================== */
+
+body>nav.category-nav ul {
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  flex-wrap: wrap;
+
+  gap: 8px 12px;
+
+  max-width: var(--content-width);
+
+  margin: 0 auto;
+
+  padding: 0;
+
+  list-style: none;
+}
+
+
+body>nav.category-nav a {
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  min-height: 38px;
+
+  padding: 7px 12px;
+
+  color: #e7e7e7;
+
+  background: transparent;
+
+  border: 1px solid transparent;
+
+  border-radius: 8px;
+
+  font-size: 12px;
+
+  font-weight: 800;
+
+  letter-spacing: 0.035em;
+
+  line-height: 1.3;
+
+  text-align: center;
+
+  text-transform: uppercase;
+
+  transition:
+    color var(--transition),
+    background var(--transition),
+    border-color var(--transition),
+    transform var(--transition),
+    box-shadow var(--transition);
+}
+
+
+body>nav.category-nav a:hover {
+  color: var(--color-white);
+
+  background: var(--color-accent-soft);
+
+  border-color: rgb(225 29 46 / 35%);
+
+  transform: translateY(-1px);
+}
+
+
+
+/* =====================================================
+   CATEGORIA SELECIONADA
+   ===================================================== */
+
+body>nav.category-nav a.categoria-ativa,
+body>nav.category-nav a[aria-current="page"] {
+  color: var(--color-white);
+
+  background: var(--color-accent);
+
+  border-color: var(--color-accent);
+
+  box-shadow: var(--shadow-red);
+}
+
+
+
+/* =====================================================
+   ESCONDER PRODUTOS E SEÇÕES
+   ===================================================== */
+
+.produto-oculto,
+.secao-oculta {
+  display: none !important;
+}
+
+
+
+/* =====================================================
+   EVITAR QUE O MENU CUBRA OS PRODUTOS
+   ===================================================== */
+
+#instrumentos,
+#roupas {
+  scroll-margin-top: 155px;
+}
+
+
+#instrumentos article,
+#roupas article {
+  scroll-margin-top: 155px;
+}
+
+
+
+/* =====================================================
+   RESPONSIVIDADE PARA TABLETS
+   ===================================================== */
+
+@media (max-width: 1080px) {
+
+  body>header {
+    grid-template-columns: 1fr;
+
+    justify-items: center;
+
+    gap: 18px;
+  }
+
+
+  body>header>nav {
+    justify-self: center;
+
+    grid-column: auto;
+  }
+
+
+  body>header>nav ul {
+    justify-content: center;
+
+    flex-wrap: wrap;
+  }
+
+
+  #instrumentos>div,
+  #roupas>div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+}
+
+
+
+/* =====================================================
+   RESPONSIVIDADE PARA CELULARES
+   ===================================================== */
+
+@media (max-width: 680px) {
+
+  body>header {
+    padding: 18px 16px;
+  }
+
+
+  body>header h1 {
+    font-size: clamp(27px, 8vw, 38px);
+  }
+
+
+  body>header>nav ul {
+    gap: 10px 14px;
+
+    white-space: normal;
+  }
+
+
+  body>header>nav a {
+    font-size: 12px;
+  }
+
+
+  body>nav.category-nav {
+    padding: 10px 10px 12px;
+  }
+
+
+  body>nav.category-nav ul {
+    gap: 6px;
+  }
+
+
+  body>nav.category-nav a {
+    min-height: 34px;
+
+    padding: 6px 8px;
+
+    font-size: 10px;
+  }
+
+
+  .category-nav__status {
+    gap: 2px 9px;
+
+    margin-bottom: 8px;
+  }
+
+
+  .category-nav__status p {
+    font-size: 12px;
+  }
+
+
+  .category-nav__status strong {
+    font-size: 14px;
+  }
+
+
+  .category-nav__status>span {
+    font-size: 11px;
+  }
+
+
+  #instrumentos>div,
+  #roupas>div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 12px;
+  }
+
+
+  #instrumentos article,
+  #roupas article {
+    padding: 10px;
+  }
+
+
+  #instrumentos article h3,
+  #roupas article h3 {
+    font-size: 15px;
+  }
+
+
+  #instrumentos article strong,
+  #roupas article strong {
+    font-size: 17px;
+  }
+
+}
+
+
+
+/* =====================================================
+   CELULARES PEQUENOS
+   ===================================================== */
+
+@media (max-width: 420px) {
+
+  #instrumentos>div,
+  #roupas>div {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+
+
+/* =====================================================
+   RESPEITAR USUÁRIOS QUE PREFEREM MENOS ANIMAÇÕES
+   ===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  html {
+    scroll-behavior: auto;
+  }
+
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+
+    transition-duration: 0.01ms !important;
+
+    animation-duration: 0.01ms !important;
+  }
+
+
+  /* =========================================
+   GUIA DE LOCALIZAÇÃO DA ROCKLIFE
+   ========================================= */
+
+  .guia-localizacao {
+    display: grid;
+    grid-template-columns: 45px 1fr;
+    align-items: center;
+    gap: 14px;
+
+    width: min(100%, 1000px);
+
+    margin: 14px auto 0;
+    padding: 13px 18px;
+
+    background: linear-gradient(135deg,
+        #1b1112,
+        #111111);
+
+    border: 1px solid rgba(225, 29, 46, 0.55);
+    border-left: 4px solid #e11d2e;
+
+    border-radius: 12px;
+
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  }
+
+  /* Esconde o guia antes do primeiro clique */
+  .guia-localizacao[hidden] {
+    display: none !important;
+  }
+
+  /* Ícone de localização */
+  .guia-icone {
+    display: grid;
+    place-items: center;
+
+    width: 42px;
+    height: 42px;
+
+    background: rgba(225, 29, 46, 0.15);
+    border-radius: 10px;
+
+    font-size: 23px;
+  }
+
+  /* Conteúdo */
+  .guia-conteudo {
+    min-width: 0;
+  }
+
+  .guia-conteudo p {
+    margin: 2px 0;
+
+    color: #c7c7c7;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .guia-conteudo strong {
+    color: #ff5965;
+    font-weight: 850;
+  }
+
+  .guia-conteudo .guia-titulo {
+    margin-bottom: 5px;
+
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+  }
+
+  /* Destaque do produto encontrado */
+  .produto-destacado {
+    position: relative;
+
+    outline: 3px solid #e11d2e;
+    outline-offset: 4px;
+
+    box-shadow:
+      0 0 0 7px rgba(225, 29, 46, 0.12),
+      0 0 28px rgba(225, 29, 46, 0.35);
+
+    animation: destacar-produto 1s ease-in-out 2;
+  }
+
+  /* Animação para chamar a atenção */
+  @keyframes destacar-produto {
+
+    0%,
+    100% {
+      box-shadow:
+        0 0 0 7px rgba(225, 29, 46, 0.10),
+        0 0 15px rgba(225, 29, 46, 0.20);
+    }
+
+    50% {
+      box-shadow:
+        0 0 0 9px rgba(225, 29, 46, 0.25),
+        0 0 30px rgba(225, 29, 46, 0.50);
+    }
+  }
+
+  /* Guia em celulares */
+  @media (max-width: 600px) {
+
+    .guia-localizacao {
+      grid-template-columns: 34px 1fr;
+      gap: 9px;
+
+      padding: 10px;
+    }
+
+    .guia-icone {
+      width: 34px;
+      height: 34px;
+
+      font-size: 19px;
+    }
+
+    .guia-conteudo p {
+      font-size: 11px;
+      overflow-wrap: anywhere;
+    }
+
+    .guia-conteudo .guia-titulo {
+      font-size: 10px;
+    }
+
+  }
+
+
+}
