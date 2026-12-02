@@ -1,0 +1,611 @@
+body {
+ 
+     background-color: black;
+     box-sizing: border-box;
+
+
+}
+
+html{
+    scroll-behavior:smooth ;
+
+
+}
+
+body{
+    margin: 0%;
+    color: rgb(132, 0, 0);
+    font-family: Arial, Helvetica, sans-serif;
+
+}
+
+
+.harder{
+    width: 100%;
+    display: block;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: wrap;
+    gap:20px;
+
+    padding: 25px 6px;
+    background: red(0,0,0,0,72);
+    backdrop-filter: blue(14px);
+
+
+}
+
+.logo{
+
+    display: inline-block;
+    font-weight: 1000;
+    letter-spacing: 4px;
+   
+  font-size: 4rem;
+
+    color:aliceblue;
+    text-decoration: none;
+    text-shadow: 0 0 rgb(143, 12, 0),
+    0 0 rgb(96, 41, 41);
+
+
+}
+
+ .logo span{
+    color: rgb(255, 32, 32);
+  
+ }
+
+ .harder{
+    font-size: 10px;
+    font-weight: 500;
+    color: #000;
+    background: transparent;
+    padding: 0;
+   text-shadow: none;
+
+ }
+ .harder h1{
+    font-size: 15px;
+
+ }
+
+ .security{
+    color: #000;
+    font-size: 20px;
+
+ }
+
+ .back-home{
+    color: #ffffff;
+    font-weight: bold;
+    transition: 0.45;
+
+ }
+
+ .back-home:hover{
+    color: #ffffff;
+    text-shadow: 0 0 12px rgb(18, 3, 3);
+
+
+ }
+
+ .checkout-container{
+    width: 97%;
+    max-width: 1400px;
+    margin: 34px auto;
+    display:grid;
+    grid-template-columns: minmax(0,1.8fr) minmax(260px,0.9fr);
+    gap: 25px;
+    align-items: start;
+
+
+
+ }
+
+
+  .checkout-main{
+        min-width: 0;
+
+        
+ }
+
+ .checkout-main > h2{
+    color: rgb(215, 32, 32);
+ }
+
+ .back-home:hover { color: white; text-shadow: 0 0 12px #8b0909; }
+
+
+
+.checkout-container { width: 92%; max-width: 1400px;
+
+margin: 35px auto;
+
+display: grid;
+grid-template-columns: minmax(0, 1.8fr) minmax(260px, 0.9fr);
+
+gap: 25px;
+align-items: start;
+}
+
+.checkout-main { min-width: 0; }
+
+.checkout-main > h2 { color: white; font-size: 30px; font-weight: 900; text-shadow: 0 0 12px rgba(205, 49, 49, 0.5); }
+
+.subtitle { color: #ffffff; font-size: 16px; line-height: 1.7; }
+
+
+.checkout-container h2, .legal-container h2 { color: white; font-weight: 900; }
+
+.payment-section > h2, .installment-info > h2, .shipping-info > h2, .coupon-section > h2, .review-info > h2, .security-info > h2 { font-size: 23px; margin-bottom: 15px;
+
+text-shadow: 0 0 12px rgba(255,92,168,0.4);
+} 
+
+.payment-section, .installment-info, .shipping-info, .coupon-section, .review-info, .security-info, .confirmation, .order-summary, .legal-card {
+
+background: rgba(15, 10, 22, 0.72);
+
+backdrop-filter: blur(16px);
+-webkit-backdrop-filter: blur(16px);
+
+border: 1px solid rgba(255,255,255,0.13);
+border-radius: 20px;
+
+padding: 25px;
+margin-bottom: 24px;
+
+box-shadow:
+    0 8px 25px rgba(0,0,0,0.22),
+    inset 0 1px 0 rgba(255,255,255,0.07);
+
+transition: 0.3s ease;
+
+background: rgba(22, 12, 30, 0.82);
+
+box-shadow:
+    0 10px 30px rgba(255,75,160,0.17);
+}
+
+/*OPÇÕES DE PAGAMENTO */
+
+.payment-option { display: flex; align-items: center; gap: 16px;
+
+padding: 19px;
+margin-top: 15px;
+
+background: rgba(255,255,255,0.09);
+
+border: 1px solid rgba(255,255,255,0.12);
+border-radius: 16px;
+
+color: white;
+cursor: pointer;
+
+transition: 0.3s ease;
+}
+
+.payment-option:hover { background: rgba(249, 54, 14, 0.2); transform: translateY(-3px);
+
+border-color: rgba(235, 9, 9, 0.4);
+
+box-shadow: 0 0 18px rgba(255,80,160,0.2);
+}
+
+.payment-option input { accent-color: #e40808; width: 20px; height: 20px; flex-shrink: 0; }
+
+.payment-details { flex: 1; min-width: 0; }
+
+.payment-details h3 { color: #d32222; font-size: 19px; font-weight: 900; margin-bottom: 8px; }
+
+.payment-details p { color: #ffffff; line-height: 1.7; margin: 8px 0; }
+
+.payment-details small { color: #e7d9ee; line-height: 1.6; }
+
+.payment-tag { display: inline-block; background: rgba(255,92,168,0.22); color: #560505;
+
+padding: 7px 13px;
+border-radius: 30px;
+
+font-size: 12px;
+font-weight: 900;
+}
+
+.payment-icon { font-size: 27px; color: #000000; }
+
+/* ========================================= PARCELAMENTO= */
+
+.information-list { display: flex; flex-direction: column; gap: 13px; margin-top: 20px; }
+
+.information-list div { display: flex; justify-content: space-between; align-items: center; gap: 15px;
+
+padding: 16px;
+
+background: rgba(255,255,255,0.10);
+border: 1px solid rgba(255,255,255,0.10);
+border-radius: 13px;
+
+color: white;
+line-height: 1.6;
+}
+
+.information-list strong { color: #000000; text-align: right; }
+
+.important-notice { margin-top: 18px; padding: 18px;
+
+background: rgba(180,110,255,0.17);
+border: 1px solid rgba(210,160,255,0.18);
+border-radius: 14px;
+
+color: #f0dfff;
+line-height: 1.7;
+}
+
+/* ========================================= FRETE E CUPOM ========================================= */
+
+.shipping-fields, .coupon-fields { display: flex; flex-direction: column; gap: 12px; margin: 20px 0; }
+
+.shipping-fields label, .coupon-fields label { color: white; font-weight: 900; font-size: 15px; }
+
+.shipping-fields input, .coupon-fields input { width: 100%;
+
+padding: 15px;
+
+background: rgba(255,255,255,0.11);
+border: 1px solid rgba(255,255,255,0.16);
+border-radius: 12px;
+
+color: white;
+font-size: 16px;
+
+outline: none;
+transition: 0.3s;
+}
+
+.shipping-fields input:focus, .coupon-fields input:focus { border-color: #000000; box-shadow: 0 0 15px rgba(255,92,168,0.4); }
+
+.shipping-fields input::placeholder, .coupon-fields input::placeholder { color: #e2d4e7; }
+
+.shipping-fields small { color: #e6d8ed; }
+
+/* ========================================= RESULTADOS ========================================= */
+
+.shipping-result, .summary-row { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+
+padding: 15px;
+margin-top: 13px;
+
+background: rgba(255,255,255,0.10);
+border: 1px solid rgba(255,255,255,0.10);
+border-radius: 13px;
+
+color: white;
+line-height: 1.6;
+}
+
+.shipping-result strong, .summary-row strong { color: #d10b0b; text-align: right; }
+
+.shipping-notice { margin-top: 17px; color: #eee0f3; line-height: 1.6; font-size: 13px; }
+
+/* ========================================= CUPOM ========================================= */
+
+.coupon-notice { display: flex; align-items: center; gap: 13px;
+
+background: rgba(190,130,255,0.17);
+border: 1px solid rgba(210,160,255,0.17);
+
+padding: 16px;
+border-radius: 14px;
+
+color: white;
+}
+
+.coupon-notice span { font-size: 25px; }
+
+.coupon-notice p { line-height: 1.7; }
+
+/* ========================================= REVISÃO DO PEDIDO ========================================= */
+
+.review-info ul { padding-left: 22px; margin-top: 15px; }
+
+.review-info li { color: white; padding: 9px 0; line-height: 1.6; }
+
+/* ========================================= CONFIRMAÇÃO ========================================= */
+
+.confirmation-label { display: flex; align-items: flex-start; gap: 13px;
+
+color: white;
+line-height: 1.8;
+
+cursor: pointer;
+}
+
+.confirmation-label input { accent-color: #ff5c5c; width: 20px; height: 20px; margin-top: 4px; flex-shrink: 0; }
+
+.btn-finish { width: 100%; padding: 18px; margin: 22px 0 12px;
+
+background: linear-gradient(110deg,#dd0404,#820404);
+
+border: none;
+border-radius: 14px;
+
+color: white;
+font-size: 17px;
+font-weight: 900;
+
+cursor: pointer;
+transition: 0.3s;
+}
+
+.btn-finish:hover { transform: translateY(-3px); box-shadow: 0 0 25px rgba(0, 0, 0, 0.55); }
+
+.confirmation > small { display: block; color: #eee0f3; line-height: 1.6; }
+
+/* ========================================= RESUMO DA COMPRA ========================================= */
+
+.order-summary { position: sticky; top: 20px; }
+
+.order-summary > h2 { font-size: 24px; margin-bottom: 20px; }
+
+.divider { height: 1px; background: rgba(255,255,255,0.22); margin: 20px 0; }
+
+.summary-total { display: flex; flex-direction: column; gap: 12px; color: white; }
+
+.summary-total strong { color: #540101; font-size: 30px; }
+
+.summary-message { margin-top: 17px; padding: 16px;
+
+background: rgba(255,255,255,0.10);
+border-radius: 13px;
+
+color: white;
+line-height: 1.7;
+font-size: 13px;
+}
+
+/* ========================================= PAGAMENTOS ACEITOS ========================================= */
+
+.accepted-payments { margin-top: 25px; }
+
+.accepted-payments h3 { color: #97d6e8; margin-bottom: 15px; }
+
+.accepted-payment-item { display: flex; align-items: center; gap: 13px;
+
+background: rgba(255,255,255,0.10);
+
+padding: 14px;
+margin-bottom: 12px;
+
+border-radius: 13px;
+color: white;
+}
+
+.accepted-payment-item span { color: #3f0404; font-size: 23px; }
+
+.accepted-payments small { color: #eee0f3; line-height: 1.6; }
+
+/* ========================================= ENTREGA ========================================= */
+
+.delivery-box { display: flex; align-items: center; gap: 14px;
+
+margin-top: 23px;
+padding: 17px;
+
+background: rgba(190,130,255,0.17);
+border-radius: 14px;
+
+color: white;
+}
+
+.delivery-box span { font-size: 26px; }
+
+/* ========================================= LINKS LEGAIS ========================================= */
+
+.legal-links { display: flex; flex-direction: column; gap: 14px; margin-top: 25px; }
+
+.legal-links a { color: #150101; text-decoration: none; font-weight: bold; transition: 0.3s; }
+
+.legal-links a:hover { color: white; padding-left: 5px; }
+
+/* ========================================= INFORMAÇÕES LEGAIS ========================================= */
+
+.legal-container { width: 92%; max-width: 1400px; margin: 40px auto; }
+
+.legal-container > h2 { font-size: 28px; margin-bottom: 23px; }
+
+.legal-card { margin-bottom: 18px; }
+
+.legal-card h3 { color: #9b0505; font-size: 20px; margin-bottom: 12px; }
+
+.legal-card p { color: white; line-height: 1.8; margin-bottom: 10px; }
+
+/* ========================================= RODAPÉ ========================================= */
+
+.footer { margin-top: 55px; padding: 40px 6% 20px;
+
+background: rgba(0,0,0,0.78);
+color: white;
+}
+
+.footer-container { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 22px; }
+
+.footer-column { min-width: 0; padding: 18px;
+
+background: rgba(255,255,255,0.07);
+border-radius: 15px;
+}
+
+.footer-column h3 { color: #d00000; margin-bottom: 15px; }
+
+.footer-column p, .footer-column li { color: white; line-height: 1.8; }
+
+.footer-column ul { padding-left: 20px; }
+
+.footer-column a { color: #f0dff5; text-decoration: none; }
+
+.footer-column a:hover { color: #b50808; }
+
+.footer-bottom { margin-top: 30px; padding-top: 20px;
+
+border-top: 1px solid rgba(255,255,255,0.15);
+
+text-align: center;
+color: #eee0f3;
+line-height: 1.8;
+}
+
+/* ========================================= TABLETS ========================================= */
+
+@media (max-width: 1000px) {
+
+.checkout-container {
+    grid-template-columns: minmax(0,1fr) minmax(230px,0.8fr);
+    gap: 17px;
+    width: 94%;
+}
+
+.payment-section,
+.installment-info,
+.shipping-info,
+.coupon-section,
+.review-info,
+.security-info,
+.confirmation,
+.order-summary,
+.legal-card {
+    padding: 19px;
+}
+
+.header {
+    padding: 22px 4%;
+}
+
+.footer-container {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+}
+}
+
+
+
+@media (max-width: 700px) {
+
+.header {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.logo {
+    font-size: 27px;
+}
+
+.header h1 {
+    font-size: 23px;
+    margin: 0;
+}
+
+.checkout-container {
+display: flex;
+flex-direction: column;
+align-items: center;
+
+width: 90%;
+max-width: 1000px;
+
+margin: 35px auto;
+gap: 20px;
+}
+
+.checkout-main { width: 100%; }
+
+.order-summary { width: 100%; position: static; }
+
+.checkout-main > h2 {
+    font-size: 25px;
+}
+
+.order-summary {
+    position: static;
+}
+
+.payment-section,
+.installment-info,
+.shipping-info,
+.coupon-section,
+.review-info,
+.security-info,
+.confirmation,
+.order-summary,
+.legal-card {
+    padding: 18px;
+    margin-bottom: 18px;
+}
+
+.payment-option {
+    padding: 14px;
+    gap: 11px;
+}
+
+.payment-details h3 {
+    font-size: 17px;
+}
+
+.information-list div {
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.information-list strong {
+    text-align: left;
+}
+
+.shipping-result,
+.summary-row {
+    align-items: flex-start;
+    flex-wrap: wrap;
+}
+
+.footer-container {
+    grid-template-columns: minmax(0,1fr);
+}
+
+.legal-container {
+    width: 94%;
+}
+}
+
+/* ========================================= CELULARES PEQUENOS ========================================= */
+
+@media (max-width: 380px) {
+
+.logo {
+    font-size: 23px;
+}
+
+.header h1 {
+    font-size: 20px;
+}
+
+.payment-option {
+    gap: 8px;
+    padding: 12px;
+}
+
+.payment-icon {
+    font-size: 21px;
+}
+
+.checkout-main > h2 {
+    font-size: 22px;
+}
+
+.payment-section > h2,
+.installment-info > h2,
+.shipping-info > h2,
+.coupon-section > h2,
+.review-info > h2,
+.security-info > h2 {
+    font-size: 20px;
+}
+} @media (max-width: 700px) { .logo { font-size: 34px; } }

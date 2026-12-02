@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+
+
+<head>
+    <!-- ==========================================
+         PASSO 1: CONFIGURAÇÕES DO DOCUMENTO
+    =========================================== -->
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="Confira as informações de pagamento do seu pedido na RockLife Store.">
+
+    <title>Pagamento | RockLife Store</title>
+
+    <!-- CSS da página de pagamento -->
+    <link rel="stylesheet" href="pagamento.css">
+
+</head>
+
+<body>
+
+    <!-- ==========================================
+         PASSO 2: CABEÇALHO
+    =========================================== -->
+
+    <header class="site-header">
+
+        <!-- Logo: retorna para a página principal -->
+        <a class="brand" href="../cadastro_produto/index.html" aria-label="RockLife Store - Página inicial">
+
+            ♫ ROCK<span>LIFE</span>
+            <small>STORE</small>
+
+        </a>
+
+        <div class="header-title">
+
+            <span class="eyebrow">FINALIZAÇÃO</span>
+
+            <h1>Pagamento</h1>
+
+        </div>
+
+        <!-- Voltar ao carrinho -->
+        <a class="back-link" href="../carrinho/carrinho.html">
+
+            ← Voltar ao carrinho
+
+        </a>
+
+    </header>
+
+
+    <!-- ==========================================
+         PASSO 3: CONTEÚDO PRINCIPAL
+    =========================================== -->
+
+    <main class="page-container">
+
+        <!-- Navegação estrutural -->
+        <nav class="breadcrumb" aria-label="Navegação estrutural">
+
+            <a href="../cadastro_produto/index.html">
+                Loja
+            </a>
+
+            <span>/</span>
+
+            <a href="../carrinho/carrinho.html">
+                Carrinho
+            </a>
+
+            <span>/</span>
+
+            <span>Pagamento</span>
+
+        </nav>
+
+
+        <!-- ==========================================
+             PASSO 4: APRESENTAÇÃO
+        =========================================== -->
+
+        <section class="page-heading">
+
+            <div>
+
+                <span class="eyebrow">QUASE LÁ!</span>
+
+                <h2>Finalize seu pedido</h2>
+
+                <p>
+                    Confira a forma de pagamento escolhida
+                    e revise as informações do seu pedido.
+                </p>
+
+            </div>
+
+            <div class="secure-label">
+
+                <span aria-hidden="true">🔒</span>
+
+                <span>Ambiente seguro</span>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==========================================
+             PASSO 5: ORGANIZAÇÃO DAS COLUNAS
+        =========================================== -->
+
+        <div class="checkout-grid">
+
+
+            <!-- COLUNA PRINCIPAL -->
+            <section class="main-column">
+
+
+                <!-- ======================================
+                     PASSO 5.1: FORMA DE PAGAMENTO
+                ======================================= -->
+
+                <section class="panel payment-container" id="painelFormaPagamento">
+
+                    <div class="panel-heading">
+
+                        <div class="heading-content">
+
+                            <span class="step-number">01</span>
+
+                            <div>
+
+                                <h3>Forma de pagamento</h3>
+
+                                <p class="muted-text">
+                                    Método selecionado no carrinho
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <span class="section-icon" aria-hidden="true">
+                            💳
+                        </span>
+
+                    </div>
+
+
+                    <!-- ======================================
+                         PASSO 5.2: IDENTIFICAÇÃO DO PAGAMENTO
+
+                         O JavaScript do seu amigo poderá
+                         preencher este conteúdo usando
+                         a informação recebida pela URL.
+                    ======================================= -->
+
+                    <div class="payment-result" id="resultadoPagamento" aria-live="polite">
+
+                        <div class="payment-method">
+
+                            <div class="payment-symbol" id="iconePagamento" aria-hidden="true">
+
+                                💳
+
+                            </div>
+
+                            <div class="payment-info">
+
+                                <div class="payment-title">
+
+                                    <h4 id="tituloFormaPagamento">
+                                        Aguardando forma de pagamento
+                                    </h4>
+
+                                    <span class="payment-status" id="statusPagamento">
+
+                                        Pendente
+
+                                    </span>
+
+                                </div>
+
+                                <p id="descricaoFormaPagamento">
+
+                                    A forma escolhida será apresentada
+                                    aqui após a conexão com o carrinho.
+
+                                </p>
+
+                                <span class="payment-detail" id="detalhePagamento">
+
+                                    RockLife Store
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- ======================================
+                         PASSO 5.3: DETALHES DO PIX
+
+                         Seu amigo poderá exibir este painel
+                         quando receber formaPagamento=pix.
+                    ======================================= -->
+
+                    <section class="payment-info-panel" id="detalhesPix" data-forma-pagamento="pix" hidden>
+
+                        <h3>Pagamento via Pix</h3>
+
+                        <p>
+                            O pagamento será realizado à vista.
+                            O código Pix e as instruções serão
+                            apresentados após a integração
+                            com o provedor de pagamento.
+                        </p>
+
+                        <div class="information-box">
+
+                            <span class="information-icon" aria-hidden="true">
+                                ℹ️
+                            </span>
+
+                            <div>
+
+                                <strong>Informações sobre o Pix</strong>
+
+                                <p>
+                                    Confira o valor e os dados
+                                    do pagamento antes de confirmar
+                                    a transação.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+
+                    <!-- ======================================
+                         PASSO 5.4: DETALHES DO CRÉDITO
+
+                         Seu amigo poderá exibir este painel
+                         quando receber formaPagamento=cartao-credito.
+                    ======================================= -->
+
+                    <section class="payment-info-panel" id="detalhesCredito" data-forma-pagamento="cartao-credito"
+                        hidden>
+
+                        <h3>Cartão de crédito</h3>
+
+                        <p>
+                            Você escolheu pagar utilizando
+                            cartão de crédito.
+                        </p>
+
+                        <!-- A quantidade de parcelas poderá
+                             ser preenchida pelo JavaScript. -->
+
+                        <div class="installment-result" id="resultadoParcelamento" hidden>
+
+                            <span>Parcelamento escolhido:</span>
+
+                            <strong id="quantidadeParcelas">
+                                Aguardando informação
+                            </strong>
+
+                        </div>
+
+                        <div class="information-box">
+
+                            <span class="information-icon" aria-hidden="true">
+                                ℹ️
+                            </span>
+
+                            <div>
+
+                                <strong>Informações importantes</strong>
+
+                                <p>
+                                    Os valores das parcelas,
+                                    taxas e eventuais juros devem
+                                    ser apresentados antes da
+                                    confirmação do pagamento.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+
+                    <!-- ======================================
+                         PASSO 5.5: DETALHES DO DÉBITO
+
+                         Seu amigo poderá exibir este painel
+                         quando receber formaPagamento=cartao-debito.
+                    ======================================= -->
+
+                    <section class="payment-info-panel" id="detalhesDebito" data-forma-pagamento="cartao-debito" hidden>
+
+                        <h3>Cartão de débito</h3>
+
+                        <p>
+                            Você escolheu realizar o pagamento
+                            utilizando cartão de débito.
+                        </p>
+
+                        <div class="information-box">
+
+                            <span class="information-icon" aria-hidden="true">
+                                ℹ️
+                            </span>
+
+                            <div>
+
+                                <strong>Informações importantes</strong>
+
+                                <p>
+                                    A disponibilidade do pagamento
+                                    depende do provedor de pagamento
+                                    integrado à loja.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+
+                    <!-- ======================================
+                         PASSO 5.6: MENSAGEM DE RETORNO
+
+                         Aparece caso ainda não exista uma
+                         forma de pagamento recebida.
+                    ======================================= -->
+
+                    <div class="payment-feedback" id="avisoPagamento">
+
+                        <strong>Forma de pagamento não identificada.</strong>
+
+                        <p>
+                            Volte ao carrinho, selecione Pix,
+                            cartão de crédito ou cartão de débito
+                            e continue para o pagamento.
+                        </p>
+
+                        <a href="../carrinho/carrinho.html">
+                            Voltar ao carrinho
+                        </a>
+
+                    </div>
+
+
+                    <!-- Segurança -->
+                    <div class="security-note">
+
+                        <span aria-hidden="true">🔒</span>
+
+                        <p>
+                            A RockLife Store não solicita sua
+                            senha bancária. O processamento
+                            deve ocorrer por um provedor seguro.
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+                <!-- ======================================
+                     PASSO 6: INFORMAÇÕES DO PEDIDO
+                ======================================= -->
+
+                <section class="panel order-panel">
+
+                    <div class="panel-heading">
+
+                        <div class="heading-content">
+
+                            <span class="step-number">02</span>
+
+                            <div>
+
+                                <h3>Informações do pedido</h3>
+
+                                <p class="muted-text">
+                                    Revise os dados da sua compra
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <span class="section-icon" aria-hidden="true">
+                            📦
+                        </span>
+
+                    </div>
+
+
+                    <div class="order-information">
+
+                        <div class="information-icon-box" aria-hidden="true">
+
+                            🎸
+
+                        </div>
+
+                        <div>
+
+                            <strong>Seus produtos estão no carrinho</strong>
+
+                            <p>
+                                Confira os produtos, as quantidades,
+                                o endereço e o frete antes de
+                                concluir seu pedido.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Voltar para revisar a compra -->
+                    <a class="review-link" href="../carrinho/carrinho.html">
+
+                        Revisar produtos e entrega
+
+                        <span aria-hidden="true">→</span>
+
+                    </a>
+
+                </section>
+
+            </section>
+
+
+            <!-- ======================================
+                 PASSO 7: RESUMO DO PAGAMENTO
+            ======================================= -->
+
+            <aside class="summary-panel">
+
+                <span class="eyebrow">
+                    SEU PEDIDO
+                </span>
+
+                <h3>Resumo da compra</h3>
+
+
+                <div class="summary-line">
+
+                    <span>Subtotal dos produtos</span>
+
+                    <strong>R$ 0,00</strong>
+
+                </div>
+
+
+                <div class="summary-line">
+
+                    <span>Frete</span>
+
+                    <strong>A calcular</strong>
+
+                </div>
+
+
+                <div class="summary-line">
+
+                    <span>Descontos</span>
+
+                    <strong>R$ 0,00</strong>
+
+                </div>
+
+
+                <div class="summary-divider"></div>
+
+
+                <div class="total-line">
+
+                    <span>Total do pedido</span>
+
+                    <strong>R$ 0,00</strong>
+
+                </div>
+
+
+                <p class="summary-note">
+
+                    Os valores definitivos deverão ser
+                    apresentados antes da confirmação
+                    do pagamento.
+
+                </p>
+
+
+                <!-- ==========================================
+     BOTÃO PARA CONFIRMAR E ENVIAR O PEDIDO
+=========================================== -->
+
+                <button class="primary-button" type="button" id="btnEnviarPedido">
+
+                    Confirmar e enviar pedido
+
+                    <span aria-hidden="true">→</span>
+
+                </button>
+
+
+                <!-- Voltar ao carrinho -->
+
+                <a class="continue-link" href="../carrinho/carrinho.html">
+
+                    ← Voltar e revisar pedido
+
+                </a>
+
+
+                <!-- Continuar comprando -->
+
+                <a class="continue-link" href="../cadastro_produto/index.html">
+
+                    Continuar comprando
+
+                </a>
+
+
+                <!-- Aviso de segurança -->
+                <div class="trust-note">
+
+                    <span aria-hidden="true">🛡️</span>
+
+                    <p>
+                        Seus dados devem ser tratados com
+                        segurança durante todo o processo
+                        de compra.
+                    </p>
+
+                </div>
+
+            </aside>
+
+        </div>
+
+
+        <!-- ==========================================
+             PASSO 8: RODAPÉ
+        =========================================== -->
+
+        <footer class="page-footer">
+
+            <p>
+                © 2026 RockLife Store.
+                Feito para quem vive o rock! 🤘
+            </p>
+
+        </footer>
+
+    </main>
+
+   <script src="../../../../Back-End/JavaScript/pagamento/pagamento.js"></script>
+
+</body>
+
+</html>
