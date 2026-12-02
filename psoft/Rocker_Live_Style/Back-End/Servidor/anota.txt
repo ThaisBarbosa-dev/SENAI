@@ -1,0 +1,45 @@
+pesquisar hash de segurança
+
+Etapa	Desenvolvimento
+1	Criar o banco de dados
+2	Cadastrar produtos
+3	Criar o armazenamento de imagens
+4	Desenvolver as rotas de produtos
+5	Exibir produtos no Front-end
+6	Desenvolver o carrinho
+7	Criar o sistema de clientes e login
+8	Desenvolver pedidos e pagamentos
+
+Configuração do servidor
+
+Configurar Express, CORS e inicialização.
+
+
+
+Conexão com MySQL
+
+Criar e testar config/database.js.
+
+
+
+Rotas e Controllers
+
+Fazer o servidor responder às solicitações.
+
+
+
+Integração dos produtos
+
+Buscar os produtos do banco e exibi-los no HTML.
+
+
+
+Imagens
+
+Disponibilizar as imagens cadastradas no banco.
+
+
+
+Carrinho e compras
+
+Integrar quantidade, tamanho, preço e pedidos.
