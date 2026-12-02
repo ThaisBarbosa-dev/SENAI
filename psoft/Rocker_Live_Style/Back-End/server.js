@@ -4,7 +4,7 @@ const express = require('express');
 
 const cors = require('cors');
 
-const Rotas = require("./routes/route")
+const produtoRota = require("./Servidor/src/routes/produtosRoutes")
 
 const app = express();
 
@@ -13,7 +13,7 @@ app.use(cors());
 app.use(express.json())
 
 app.use('/api', (req, res)=>{
-    res.json({mensagem:'API de produtos funcionas!d'})
+    produtoRota
 });
 
 const PORT = process.env.PORT || 3000;

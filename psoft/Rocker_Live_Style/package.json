@@ -2,7 +2,7 @@
 {
   "scripts": {
     "start": "node servidor/server.js",
-    "dev": "node --watch servidor/server.js"
+    "dev": "node --watch Back-End/server.js"
   },
   "dependencies": {
     "cors": "^2.8.6",
