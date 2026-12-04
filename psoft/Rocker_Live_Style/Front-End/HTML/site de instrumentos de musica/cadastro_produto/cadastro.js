@@ -1,496 +1,605 @@
 
 /* =========================================================
    ROCKLIFE STORE
-   FILTRO DE PRODUTOS + GUIA DE LOCALIZAÇÃO
-   ========================================================= */
+   VITRINE, CATEGORIAS E MODAL DE CONTA
 
-// Espera o HTML carregar completamente.
-document.addEventListener("DOMContentLoaded", () => {
+   1. Cliente seleciona um produto.
+   2. Clica em adicionar ao carrinho.
+   3. Sem login, aparece a pergunta sobre a conta.
+   4. O produto escolhido fica guardado.
+   5. Cliente segue para login ou cadastro.
+   6. Com login, o produto pode ser adicionado ao carrinho.
 
+   Nesta etapa o carrinho utiliza localStorage.
+========================================================= */
 
-    /* =====================================================
-       1. CAPTURAR OS ELEMENTOS DO HTML
-       ===================================================== */
+(() => {
+  "use strict";
 
-    // Menu de categorias.
-    const menu = document.querySelector(
-        'nav[aria-label="Categorias da loja"]'
+  const STORAGE = {
+    token: "rocklife_token",
+    cart: "rocklife_carrinho_local",
+    pending: "rocklife_item_pendente",
+    notice: "rocklife_mensagem_loja",
+  };
+
+  document.addEventListener("DOMContentLoaded", iniciarLoja);
+
+  function iniciarLoja() {
+    // ELEMENTOS DO HTML
+    const modal = document.getElementById("modal-conta");
+
+    const painelModal = modal?.querySelector(".modal-conta__painel");
+
+    const botaoFechar = modal?.querySelector(".modal-conta__fechar");
+
+    const botaoLogin = document.getElementById("btn-conta-sim");
+
+    const botaoCadastro = document.getElementById("btn-conta-nao");
+
+    const contadorCarrinho = document.getElementById("contador-carrinho");
+
+    const menuCategorias = document.querySelector(
+      'nav[aria-label="Categorias da loja"]',
     );
 
-    // Links de cada categoria.
-    const atalhos = menu
-        ? [...menu.querySelectorAll("a[data-categoria]")]
-        : [];
-
-    // Produtos das duas vitrines.
     const produtos = [
-        ...document.querySelectorAll(
-            "#instrumentos article[data-categoria], " +
-            "#roupas article[data-categoria]"
-        )
+      ...document.querySelectorAll(
+        "#instrumentos article[data-categoria], #roupas article[data-categoria]",
+      ),
     ];
 
-    // Seções que possuem produtos.
-    const secoes = [
-        ...document.querySelectorAll(
-            "#instrumentos, #roupas"
-        )
-    ];
+    let elementoQueAbriuModal = null;
 
-    // Indicador da categoria atual.
-    const categoriaAtual = document.getElementById(
-        "categoria-atual"
-    );
+    // =========================================
+    // LOCAL STORAGE
+    // =========================================
 
-    // Quantidade de produtos encontrados.
-    const quantidadeProdutos = document.getElementById(
-        "quantidade-produtos"
-    );
+    function lerJSON(chave, valorPadrao) {
+      try {
+        const valor = localStorage.getItem(chave);
 
+        return valor ? JSON.parse(valor) : valorPadrao;
+      } catch (erro) {
+        console.warn(`Não foi possível ler ${chave}.`, erro);
 
-    /* =====================================================
-       2. ELEMENTOS DO GUIA DE LOCALIZAÇÃO
-       ===================================================== */
+        return valorPadrao;
+      }
+    }
 
-    const guia = document.getElementById(
-        "guia-localizacao"
-    );
+    function salvarJSON(chave, valor) {
+      try {
+        localStorage.setItem(chave, JSON.stringify(valor));
 
-    const guiaCategoria = document.getElementById(
-        "guia-categoria"
-    );
+        return true;
+      } catch (erro) {
+        console.error(`Não foi possível salvar ${chave}.`, erro);
 
-    const guiaSecao = document.getElementById(
-        "guia-secao"
-    );
+        mostrarAviso(
+          "Não foi possível guardar os dados neste navegador.",
+          "erro",
+        );
 
-    const guiaProduto = document.getElementById(
-        "guia-produto"
-    );
+        return false;
+      }
+    }
 
-    const guiaInstrucao = document.getElementById(
-        "guia-instrucao"
-    );
+    function obterCarrinho() {
+      const carrinho = lerJSON(STORAGE.cart, []);
 
+      return Array.isArray(carrinho) ? carrinho : [];
+    }
 
-    // Verifica se os elementos principais existem.
-    if (!menu || atalhos.length === 0 || produtos.length === 0) {
+    // =========================================
+    // AVISOS NA TELA
+    // =========================================
 
-        console.error(
-            "RockLife: verifique o menu, os produtos e os atributos data-categoria no HTML."
+    function mostrarAviso(texto, tipo = "sucesso") {
+      let aviso = document.getElementById("aviso-rocklife");
+
+      if (!aviso) {
+        aviso = document.createElement("div");
+
+        aviso.id = "aviso-rocklife";
+
+        aviso.className = "rocklife-toast";
+
+        aviso.setAttribute("role", "status");
+
+        aviso.setAttribute("aria-live", "polite");
+
+        document.body.appendChild(aviso);
+      }
+
+      aviso.className = `rocklife-toast rocklife-toast--${tipo}`;
+
+      aviso.textContent = texto;
+
+      aviso.hidden = false;
+
+      window.clearTimeout(mostrarAviso.timer);
+
+      mostrarAviso.timer = window.setTimeout(() => {
+        aviso.hidden = true;
+      }, 4200);
+    }
+
+    // Mensagem enviada pelo login ou cadastro.
+    const mensagemPendente = localStorage.getItem(STORAGE.notice);
+
+    if (mensagemPendente) {
+      localStorage.removeItem(STORAGE.notice);
+
+      mostrarAviso(mensagemPendente);
+    }
+
+    // =========================================
+    // CONVERTER PREÇO
+    // =========================================
+
+    function converterPreco(texto) {
+      const normalizado = String(texto || "")
+        .replace(/[^\d,.-]/g, "")
+        .replace(/\./g, "")
+        .replace(",", ".");
+
+      const preco = Number(normalizado);
+
+      return Number.isFinite(preco) ? preco : 0;
+    }
+
+    // =========================================
+    // TRANSFORMAR CARD EM PRODUTO
+    // =========================================
+
+    function criarProdutoDoCard(card) {
+      const titulo = card.querySelector("h3");
+
+      const imagem = card.querySelector("img");
+
+      const precos = [...card.querySelectorAll("strong")];
+
+      const precoVisivel = precos.length
+        ? precos[precos.length - 1].textContent
+        : "";
+
+      if (!titulo || !precoVisivel) {
+        mostrarAviso(
+          "Não foi possível identificar os dados deste produto.",
+          "erro",
+        );
+
+        return null;
+      }
+
+      const nome = titulo.textContent.trim();
+
+      const id =
+        card.dataset.produtoId ||
+        nome
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "");
+
+      const preco = converterPreco(precoVisivel);
+
+      if (!id || !nome || preco <= 0) {
+        mostrarAviso("O preço ou o nome deste produto está inválido.", "erro");
+
+        return null;
+      }
+
+      return {
+        id,
+
+        nome,
+
+        preco,
+
+        imagem: imagem ? imagem.currentSrc || imagem.src : "",
+
+        categoria: card.dataset.categoria || "outros",
+
+        quantidade: 1,
+      };
+    }
+
+    // =========================================
+    // ATUALIZAR CONTADOR DO CARRINHO
+    // =========================================
+
+    function atualizarContadorCarrinho() {
+      if (!contadorCarrinho) return;
+
+      const quantidade = obterCarrinho().reduce((total, item) => {
+        return total + Math.max(0, Number(item.quantidade) || 0);
+      }, 0);
+
+      contadorCarrinho.textContent = String(quantidade);
+    }
+
+    // =========================================
+    // ADICIONAR PRODUTO
+    // =========================================
+
+    function adicionarAoCarrinho(produto) {
+      const carrinho = obterCarrinho();
+
+      const itemExistente = carrinho.find((item) => item.id === produto.id);
+
+      if (itemExistente) {
+        itemExistente.quantidade = (Number(itemExistente.quantidade) || 0) + 1;
+      } else {
+        carrinho.push(produto);
+      }
+
+      if (salvarJSON(STORAGE.cart, carrinho)) {
+        atualizarContadorCarrinho();
+
+        mostrarAviso(`${produto.nome} foi adicionado ao carrinho.`);
+      }
+    }
+
+    // =========================================
+    // ABRIR MODAL
+    // =========================================
+
+    function abrirModal(produto, botaoOrigem) {
+      if (!modal || !painelModal) {
+        mostrarAviso(
+          "A janela de conta não foi encontrada. Confira o index.html.",
+          "erro",
         );
 
         return;
+      }
 
-    }
+      // Guarda o produto escolhido.
+      if (!salvarJSON(STORAGE.pending, produto)) {
+        return;
+      }
 
+      elementoQueAbriuModal = botaoOrigem || document.activeElement;
 
-    // Guarda o último produto destacado.
-    let produtoAnterior = null;
+      modal.hidden = false;
 
+      modal.setAttribute("aria-hidden", "false");
 
+      document.body.classList.add("modal-conta-aberto");
 
-    /* =====================================================
-       3. ATUALIZAR O MENU DE CATEGORIAS
-       ===================================================== */
-
-    function atualizarMenu(atalhoSelecionado) {
-
-        atalhos.forEach((atalho) => {
-
-            // Verifica qual categoria está selecionada.
-            const selecionado =
-                atalho === atalhoSelecionado;
-
-            // Adiciona ou remove o destaque vermelho.
-            atalho.classList.toggle(
-                "categoria-ativa",
-                selecionado
-            );
-
-            // Atualiza a informação de acessibilidade.
-            if (selecionado) {
-
-                atalho.setAttribute(
-                    "aria-current",
-                    "page"
-                );
-
-            } else {
-
-                atalho.removeAttribute(
-                    "aria-current"
-                );
-
-            }
-
-        });
-
-
-        // Atualiza o nome da categoria no indicador.
-        if (categoriaAtual) {
-
-            categoriaAtual.textContent =
-                atalhoSelecionado.textContent.trim();
-
-        }
-
-    }
-
-
-
-    /* =====================================================
-       4. ATUALIZAR A QUANTIDADE DE PRODUTOS
-       ===================================================== */
-
-    function atualizarQuantidade(total) {
-
-        if (!quantidadeProdutos) {
-            return;
-        }
-
-        // Escolhe a mensagem no singular ou plural.
-        if (total === 1) {
-
-            quantidadeProdutos.textContent =
-                "1 produto encontrado";
-
+      window.requestAnimationFrame(() => {
+        if (botaoFechar) {
+          botaoFechar.focus();
         } else {
-
-            quantidadeProdutos.textContent =
-                `${total} produtos encontrados`;
-
+          painelModal.focus();
         }
-
+      });
     }
 
+    // =========================================
+    // FECHAR MODAL
+    // =========================================
 
+    function fecharModal(limparProdutoPendente = true) {
+      if (!modal || modal.hidden) return;
 
-    /* =====================================================
-       5. FILTRAR OS PRODUTOS
-       ===================================================== */
+      modal.hidden = true;
 
-    function filtrarProdutos(categoriaEscolhida) {
+      modal.setAttribute("aria-hidden", "true");
 
-        // Contador de produtos encontrados.
-        let encontrados = 0;
+      document.body.classList.remove("modal-conta-aberto");
 
+      if (limparProdutoPendente) {
+        localStorage.removeItem(STORAGE.pending);
+      }
 
-        // Percorre todos os produtos.
-        produtos.forEach((produto) => {
+      if (elementoQueAbriuModal && document.contains(elementoQueAbriuModal)) {
+        elementoQueAbriuModal.focus();
+      }
 
-            // Lê a categoria cadastrada no HTML.
-            const categoriaProduto =
-                produto.dataset.categoria;
-
-
-            // Verifica se o produto corresponde à categoria.
-            const corresponde =
-                categoriaEscolhida === "todos" ||
-                categoriaProduto === categoriaEscolhida;
-
-
-            // Mostra ou esconde o produto.
-            produto.classList.toggle(
-                "produto-oculto",
-                !corresponde
-            );
-
-
-            // Conta os produtos visíveis.
-            if (corresponde) {
-
-                encontrados++;
-
-            }
-
-        });
-
-
-
-        /* =================================================
-           ESCONDER SEÇÕES SEM PRODUTOS
-           ================================================= */
-
-        secoes.forEach((secao) => {
-
-            // Verifica se existe algum produto visível.
-            const possuiProdutoVisivel = [
-                ...secao.querySelectorAll("article")
-            ].some((produto) => {
-
-                return !produto.classList.contains(
-                    "produto-oculto"
-                );
-
-            });
-
-
-            // Esconde a seção quando não possui resultados.
-            secao.classList.toggle(
-                "secao-oculta",
-                !possuiProdutoVisivel
-            );
-
-        });
-
-
-        // Atualiza a quantidade de produtos.
-        atualizarQuantidade(encontrados);
-
-
-        // Retorna somente os produtos encontrados.
-        return produtos.filter((produto) => {
-
-            return !produto.classList.contains(
-                "produto-oculto"
-            );
-
-        });
-
+      elementoQueAbriuModal = null;
     }
 
+    // =========================================
+    // CLIQUE EM ADICIONAR AO CARRINHO
+    // =========================================
 
+    document.addEventListener("click", (evento) => {
+      const alvo = evento.target;
 
-    /* =====================================================
-       6. REMOVER DESTAQUE DO PRODUTO ANTERIOR
-       ===================================================== */
+      if (!(alvo instanceof Element)) return;
 
-    function removerDestaqueAnterior() {
+      const botaoAdicionar = alvo.closest(
+        'button[data-acao="adicionar-carrinho"]',
+      );
 
-        if (produtoAnterior) {
+      if (!botaoAdicionar) return;
 
-            produtoAnterior.classList.remove(
-                "produto-destacado"
-            );
+      const card = botaoAdicionar.closest("article[data-categoria]");
 
-            produtoAnterior = null;
+      if (!card) return;
 
-        }
+      evento.preventDefault();
 
-    }
+      const produto = criarProdutoDoCard(card);
 
+      if (!produto) return;
 
+      const token = localStorage.getItem(STORAGE.token);
 
-    /* =====================================================
-       7. MOSTRAR O GUIA DE LOCALIZAÇÃO
-       ===================================================== */
+      // Se já estiver logado, adiciona diretamente.
+      if (token) {
+        adicionarAoCarrinho(produto);
+      } else {
+        // Se não estiver logado, pergunta sobre a conta.
+        abrirModal(produto, botaoAdicionar);
+      }
+    });
 
-    function mostrarGuia(atalho, resultados) {
+    // =========================================
+    // BOTÃO: JÁ POSSUI CONTA
+    // =========================================
 
-        // Se o guia não estiver no HTML, encerra a função.
-        if (!guia) {
-            return;
-        }
+    botaoLogin?.addEventListener("click", () => {
+      const produtoPendente = lerJSON(STORAGE.pending, null);
 
-
-        // Torna o guia visível.
-        guia.hidden = false;
-
-
-        // Mostra a categoria que o cliente selecionou.
-        if (guiaCategoria) {
-
-            guiaCategoria.textContent =
-                atalho.textContent.trim();
-
-        }
-
-
-        // Remove o destaque anterior.
-        removerDestaqueAnterior();
-
-
-
-        /* =================================================
-           VERIFICAR SE EXISTEM PRODUTOS
-           ================================================= */
-
-        if (resultados.length === 0) {
-
-            if (guiaSecao) {
-
-                guiaSecao.textContent =
-                    "Nenhuma seção encontrada";
-
-            }
-
-            if (guiaProduto) {
-
-                guiaProduto.textContent =
-                    "Nenhum produto encontrado";
-
-            }
-
-            if (guiaInstrucao) {
-
-                guiaInstrucao.textContent =
-                    "Esta categoria ainda não possui produtos cadastrados.";
-
-            }
-
-            // Mantém o guia visível para o cliente.
-            guia.scrollIntoView({
-                behavior: "smooth",
-                block: "nearest"
-            });
-
-            return;
-
-        }
-
-
-
-        /* =================================================
-           LOCALIZAR O PRIMEIRO PRODUTO ENCONTRADO
-           ================================================= */
-
-        // Seleciona o primeiro produto da lista filtrada.
-        const primeiroProduto = resultados[0];
-
-
-        // Descobre em qual seção o produto está.
-        const secao = primeiroProduto.closest("section");
-
-
-        // Captura o título da seção.
-        const tituloSecao = secao
-            ? secao.querySelector("h2")
-            : null;
-
-
-        // Captura o nome do produto.
-        const nomeProduto = primeiroProduto.querySelector(
-            "h3"
+      if (!produtoPendente) {
+        mostrarAviso(
+          "Não encontramos o produto escolhido. Selecione-o novamente.",
+          "erro",
         );
 
+        return;
+      }
 
+      window.location.href = "../cadastro_cliente/cadastro.html";
+    });
 
-        /* =================================================
-           ATUALIZAR AS INFORMAÇÕES DO GUIA
-           ================================================= */
+    // =========================================
+    // BOTÃO: CRIAR CONTA
+    // =========================================
 
-        if (guiaSecao) {
+    botaoCadastro?.addEventListener("click", () => {
+      const produtoPendente = lerJSON(STORAGE.pending, null);
 
-            guiaSecao.textContent = tituloSecao
-                ? tituloSecao.textContent.trim()
-                : "Vitrine de produtos";
-
-        }
-
-
-        if (guiaProduto) {
-
-            guiaProduto.textContent = nomeProduto
-                ? nomeProduto.textContent.trim()
-                : "Produto selecionado";
-
-        }
-
-
-        if (guiaInstrucao) {
-
-            guiaInstrucao.textContent =
-                "O produto está destacado logo abaixo. Acompanhe a borda vermelha.";
-
-        }
-
-
-
-        /* =================================================
-           DESTACAR O PRODUTO ENCONTRADO
-           ================================================= */
-
-        primeiroProduto.classList.add(
-            "produto-destacado"
+      if (!produtoPendente) {
+        mostrarAviso(
+          "Não encontramos o produto escolhido. Selecione-o novamente.",
+          "erro",
         );
 
+        return;
+      }
 
-        // Guarda o produto destacado.
-        produtoAnterior = primeiroProduto;
+      window.location.href = "../cadastro_cliente/criar_conta.html";
+    });
 
+    // =========================================
+    // FECHAR AO CLICAR NO X OU FUNDO
+    // =========================================
 
+    modal?.addEventListener("click", (evento) => {
+      const alvo = evento.target;
 
-        /* =================================================
-           LEVAR O CLIENTE ATÉ O PRODUTO
-           ================================================= */
+      if (alvo instanceof Element && alvo.closest("[data-fechar-modal]")) {
+        fecharModal(true);
+      }
+    });
 
-        primeiroProduto.scrollIntoView({
+    // =========================================
+    // TECLADO: ESC E TAB
+    // =========================================
 
-            behavior: "smooth",
+    modal?.addEventListener("keydown", (evento) => {
+      if (evento.key === "Escape") {
+        evento.preventDefault();
 
-            block: "center"
+        fecharModal(true);
 
-        });
+        return;
+      }
 
+      if (evento.key !== "Tab" || modal.hidden) {
+        return;
+      }
+
+      const elementosFocaveis = [
+        ...modal.querySelectorAll(
+          'button:not([disabled]):not([tabindex="-1"]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ].filter((elemento) => elemento.offsetParent !== null);
+
+      if (elementosFocaveis.length === 0) return;
+
+      const primeiro = elementosFocaveis[0];
+
+      const ultimo = elementosFocaveis[elementosFocaveis.length - 1];
+
+      if (evento.shiftKey && document.activeElement === primeiro) {
+        evento.preventDefault();
+
+        ultimo.focus();
+      } else if (!evento.shiftKey && document.activeElement === ultimo) {
+        evento.preventDefault();
+
+        primeiro.focus();
+      }
+    });
+
+    // Atualiza o contador quando a página abre.
+    atualizarContadorCarrinho();
+
+    // Inicia os filtros de categorias.
+    iniciarFiltros(menuCategorias, produtos);
+  }
+
+  // =====================================================
+  // FILTROS DE CATEGORIAS E INDICADOR DE LOCALIZAÇÃO
+  // =====================================================
+
+  function iniciarFiltros(menu, produtos) {
+    if (!menu || produtos.length === 0) return;
+
+    const atalhos = [...menu.querySelectorAll("a[data-categoria]")];
+
+    const secoes = [...document.querySelectorAll("#instrumentos, #roupas")];
+
+    if (atalhos.length === 0) return;
+
+    // =========================================
+    // CRIAR INDICADOR DE CATEGORIA
+    // =========================================
+
+    let indicador = menu.querySelector(".category-nav__status");
+
+    if (!indicador) {
+      indicador = document.createElement("div");
+
+      indicador.className = "category-nav__status";
+
+      const texto = document.createElement("p");
+
+      texto.append("Você está visualizando: ");
+
+      const nomeCategoria = document.createElement("strong");
+
+      nomeCategoria.id = "categoria-atual-nome";
+
+      texto.appendChild(nomeCategoria);
+
+      const quantidade = document.createElement("span");
+
+      quantidade.id = "categoria-atual-quantidade";
+
+      indicador.append(texto, quantidade);
+
+      menu.appendChild(indicador);
     }
 
+    const nomeIndicador = indicador.querySelector("#categoria-atual-nome");
 
+    const quantidadeIndicador = indicador.querySelector(
+      "#categoria-atual-quantidade",
+    );
 
-    /* =====================================================
-       8. EVENTO DE CLIQUE NOS ATALHOS
-       ===================================================== */
+    // =========================================
+    // SELECIONAR ATALHO
+    // =========================================
+
+    function selecionarAtalho(atalhoSelecionado) {
+      atalhos.forEach((atalho) => {
+        const ativo = atalho === atalhoSelecionado;
+
+        atalho.classList.toggle("categoria-ativa", ativo);
+
+        if (ativo) {
+          atalho.setAttribute("aria-current", "page");
+        } else {
+          atalho.removeAttribute("aria-current");
+        }
+      });
+    }
+
+    // =========================================
+    // FILTRAR PRODUTOS
+    // =========================================
+
+    function filtrar(categoria) {
+      produtos.forEach((produto) => {
+        const mostrar =
+          categoria === "todos" || produto.dataset.categoria === categoria;
+
+        produto.classList.toggle("produto-oculto", !mostrar);
+
+        produto.classList.remove("produto-destacado");
+      });
+
+      const atalho = atalhos.find(
+        (item) => item.dataset.categoria === categoria,
+      );
+
+      const nome = atalho ? atalho.textContent.trim() : "Todos os Produtos";
+
+      const visiveis = produtos.filter(
+        (produto) => !produto.classList.contains("produto-oculto"),
+      );
+
+      if (nomeIndicador) {
+        nomeIndicador.textContent = nome;
+      }
+
+      if (quantidadeIndicador) {
+        quantidadeIndicador.textContent = `${visiveis.length} produto(s) encontrado(s)`;
+      }
+
+      secoes.forEach((secao) => {
+        const temProduto = [
+          ...secao.querySelectorAll("article[data-categoria]"),
+        ].some((produto) => !produto.classList.contains("produto-oculto"));
+
+        secao.classList.toggle("secao-oculta", !temProduto);
+      });
+
+      return visiveis;
+    }
+
+    // =========================================
+    // MOSTRAR ONDE ESTÁ A CATEGORIA
+    // =========================================
+
+    function destacarDestino(resultados, destino) {
+      const primeiro = resultados[0];
+
+      const secao =
+        primeiro?.closest("section") || document.querySelector(destino);
+
+      if (!secao) return;
+
+      if (primeiro) {
+        primeiro.classList.add("produto-destacado");
+
+        window.setTimeout(() => {
+          primeiro.classList.remove("produto-destacado");
+        }, 2300);
+      }
+
+      secao.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+
+    // =========================================
+    // CLIQUES NOS ATALHOS
+    // =========================================
 
     atalhos.forEach((atalho) => {
+      atalho.addEventListener("click", (evento) => {
+        evento.preventDefault();
 
-        // Detecta o clique na categoria.
-        atalho.addEventListener("click", (evento) => {
+        const categoria = atalho.dataset.categoria || "todos";
 
-            // Impede o comportamento padrão do link.
-            evento.preventDefault();
+        const destino = atalho.getAttribute("href") || "#instrumentos";
 
+        selecionarAtalho(atalho);
 
-            // Descobre qual categoria foi selecionada.
-            const categoriaEscolhida =
-                atalho.dataset.categoria;
+        const resultados = filtrar(categoria);
 
-
-            // Filtra os produtos.
-            const resultados = filtrarProdutos(
-                categoriaEscolhida
-            );
-
-
-            // Atualiza o destaque do menu.
-            atualizarMenu(atalho);
-
-
-            // Mostra o guia de localização.
-            mostrarGuia(
-                atalho,
-                resultados
-            );
-
-        });
-
+        destacarDestino(resultados, destino);
+      });
     });
 
+    // Estado inicial.
+    const todos = atalhos.find(
+      (atalho) => atalho.dataset.categoria === "todos",
+    );
 
+    filtrar("todos");
 
-    /* =====================================================
-       9. CONFIGURAÇÃO INICIAL DA LOJA
-       ===================================================== */
-
-    // Procura o atalho Todos os Produtos.
-    const atalhoTodos = atalhos.find((atalho) => {
-
-        return atalho.dataset.categoria === "todos";
-
-    });
-
-
-    // Define a categoria inicial.
-    if (atalhoTodos) {
-
-        atualizarMenu(atalhoTodos);
-
-        const resultadosIniciais =
-            filtrarProdutos("todos");
-
-        atualizarQuantidade(
-            resultadosIniciais.length
-        );
-
+    if (todos) {
+      selecionarAtalho(todos);
     }
-
-});
+  }
+})();

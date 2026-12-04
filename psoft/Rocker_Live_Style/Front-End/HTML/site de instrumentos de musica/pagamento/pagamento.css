@@ -1,321 +1,302 @@
-
 /* =====================================================
    ROCKLIFE STORE - PAGAMENTO
    DESIGN PREMIUM | TIPOGRAFIA | RESPONSIVIDADE
 ===================================================== */
-
 
 /* =====================================================
    PASSO 1 — VARIÁVEIS DO PROJETO
 ===================================================== */
 
 :root {
-    --bg: #080808;
-    --surface: #151515;
-    --surface-light: #1c1c1c;
-    --surface-hover: #222222;
+  --bg: #080808;
+  --surface: #151515;
+  --surface-light: #1c1c1c;
+  --surface-hover: #222222;
 
-    --border: #303030;
-    --border-light: #454545;
+  --border: #303030;
+  --border-light: #454545;
 
-    --red: #ed1c24;
-    --red-dark: #a80e16;
-    --red-light: #ff6269;
+  --red: #ed1c24;
+  --red-dark: #a80e16;
+  --red-light: #ff6269;
 
-    --text: #f5f5f5;
-    --muted: #b0b0b0;
-    --muted-dark: #888888;
+  --text: #f5f5f5;
+  --muted: #b0b0b0;
+  --muted-dark: #888888;
 
-    --success: #55c77a;
+  --success: #55c77a;
 
-    --radius-small: 9px;
-    --radius-medium: 13px;
-    --radius-large: 17px;
+  --radius-small: 9px;
+  --radius-medium: 13px;
+  --radius-large: 17px;
 
-    --shadow:
-        0 18px 45px rgba(0, 0, 0, .28);
+  --shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
 
-    --transition: .25s ease;
+  --transition: 0.25s ease;
 }
-
 
 /* =====================================================
    PASSO 2 — RESET GERAL
 ===================================================== */
 
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 html {
-    scroll-behavior: smooth;
+  scroll-behavior: smooth;
 }
 
 body {
-    min-height: 100vh;
+  min-height: 100vh;
 
-    font-family:
-        "Segoe UI",
-        Roboto,
-        Arial,
-        sans-serif;
+  font-family: "Segoe UI", Roboto, Arial, sans-serif;
 
-    font-size: 16px;
-    line-height: 1.65;
+  font-size: 16px;
+  line-height: 1.65;
 
-    color: var(--text);
+  color: var(--text);
 
-    background:
-        radial-gradient(
-            circle at top right,
-            rgba(237, 28, 36, .12),
-            transparent 35rem
-        ),
-        var(--bg);
+  background:
+    radial-gradient(
+      circle at top right,
+      rgba(237, 28, 36, 0.12),
+      transparent 35rem
+    ),
+    var(--bg);
 
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 a {
-    color: inherit;
-    text-decoration: none;
+  color: inherit;
+  text-decoration: none;
 }
 
 button,
 input {
-    font: inherit;
+  font: inherit;
 }
-
 
 /* =====================================================
    PASSO 3 — CABEÇALHO
 ===================================================== */
 
 .site-header {
-    min-height: 88px;
+  min-height: 88px;
 
-    padding: 18px max(5%, calc((100% - 1180px) / 2));
+  padding: 18px max(5%, calc((100% - 1180px) / 2));
 
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
 
-    background: #080808;
+  background: #080808;
 
-    border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
 }
-
 
 /* LOGO */
 
 .brand {
-    display: inline-flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 3px;
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 3px;
 
-    font-size: 1.5rem;
-    font-weight: 900;
-    letter-spacing: 1.5px;
-    line-height: 1.2;
+  font-size: 1.5rem;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  line-height: 1.2;
 }
 
 .brand span {
-    color: var(--red);
+  color: var(--red);
 }
 
 .brand small {
-    width: 100%;
+  width: 100%;
 
-    color: var(--muted);
+  color: var(--muted);
 
-    font-size: .7rem;
-    font-weight: 700;
-    letter-spacing: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 4px;
 
-    text-align: center;
+  text-align: center;
 }
-
 
 /* TÍTULO DO CABEÇALHO */
 
 .header-title {
-    text-align: center;
+  text-align: center;
 }
 
 .header-title h1 {
-    font-size: 1.35rem;
-    font-weight: 800;
-    letter-spacing: .3px;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: 0.3px;
 }
-
 
 /* IDENTIFICAÇÃO DAS SEÇÕES */
 
 .eyebrow {
-    display: block;
+  display: block;
 
-    color: var(--red);
+  color: var(--red);
 
-    font-size: .76rem;
-    font-weight: 800;
-    letter-spacing: 2.5px;
-    line-height: 1.5;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 2.5px;
+  line-height: 1.5;
 }
-
 
 /* LINK PARA VOLTAR */
 
 .back-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 
-    padding: 11px 16px;
+  padding: 11px 16px;
 
-    color: #e5e5e5;
+  color: #e5e5e5;
 
-    font-size: .9rem;
-    font-weight: 700;
+  font-size: 0.9rem;
+  font-weight: 700;
 
-    border: 1px solid var(--border);
-    border-radius: var(--radius-small);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
 
-    transition: var(--transition);
+  transition: var(--transition);
 }
 
 .back-link:hover {
-    color: white;
-    background: var(--red-dark);
-    border-color: var(--red);
+  color: white;
+  background: var(--red-dark);
+  border-color: var(--red);
 }
-
 
 /* =====================================================
    PASSO 4 — CONTAINER PRINCIPAL
 ===================================================== */
 
 .page-container {
-    width: min(1180px, 90%);
+  width: min(1180px, 90%);
 
-    margin: 0 auto;
+  margin: 0 auto;
 
-    padding: 30px 0 20px;
+  padding: 30px 0 20px;
 }
-
 
 /* =====================================================
    PASSO 5 — NAVEGAÇÃO
 ===================================================== */
 
 .breadcrumb {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 11px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 11px;
 
-    margin-bottom: 30px;
+  margin-bottom: 30px;
 
-    color: var(--muted);
+  color: var(--muted);
 
-    font-size: .88rem;
-    font-weight: 500;
+  font-size: 0.88rem;
+  font-weight: 500;
 }
 
 .breadcrumb a {
-    color: #dedede;
+  color: #dedede;
 
-    transition: color var(--transition);
+  transition: color var(--transition);
 }
 
 .breadcrumb a:hover {
-    color: var(--red-light);
+  color: var(--red-light);
 }
-
 
 /* =====================================================
    PASSO 6 — APRESENTAÇÃO DA PÁGINA
 ===================================================== */
 
 .page-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
 
-    margin-bottom: 30px;
+  margin-bottom: 30px;
 }
 
 .page-heading h2 {
-    margin: 6px 0 8px;
+  margin: 6px 0 8px;
 
-    color: var(--text);
+  color: var(--text);
 
-    font-size: clamp(1.9rem, 3.5vw, 2.5rem);
-    font-weight: 900;
-    letter-spacing: -.8px;
-    line-height: 1.2;
+  font-size: clamp(1.9rem, 3.5vw, 2.5rem);
+  font-weight: 900;
+  letter-spacing: -0.8px;
+  line-height: 1.2;
 }
 
 .page-heading p {
-    max-width: 650px;
+  max-width: 650px;
 
-    color: var(--muted);
+  color: var(--muted);
 
-    font-size: 1rem;
-    line-height: 1.7;
+  font-size: 1rem;
+  line-height: 1.7;
 }
-
 
 /* SELO DE SEGURANÇA */
 
 .secure-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
 
-    padding: 11px 16px;
+  padding: 11px 16px;
 
-    color: #d7eadc;
-    background: rgba(46, 125, 50, .12);
+  color: #d7eadc;
+  background: rgba(46, 125, 50, 0.12);
 
-    border: 1px solid rgba(76, 175, 80, .3);
-    border-radius: 30px;
+  border: 1px solid rgba(76, 175, 80, 0.3);
+  border-radius: 30px;
 
-    font-size: .86rem;
-    font-weight: 700;
+  font-size: 0.86rem;
+  font-weight: 700;
 
-    white-space: nowrap;
+  white-space: nowrap;
 }
-
 
 /* =====================================================
    PASSO 7 — ORGANIZAÇÃO DAS COLUNAS
 ===================================================== */
 
 .checkout-grid {
-    display: grid;
+  display: grid;
 
-    grid-template-columns:
-        minmax(0, 1.7fr)
-        minmax(300px, .85fr);
+  grid-template-columns:
+    minmax(0, 1.7fr)
+    minmax(300px, 0.85fr);
 
-    align-items: start;
-    gap: 25px;
+  align-items: start;
+  gap: 25px;
 }
 
 .main-column {
-    min-width: 0;
+  min-width: 0;
 
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
-
 
 /* =====================================================
    PASSO 8 — CARTÕES E PAINÉIS
@@ -323,96 +304,85 @@ input {
 
 .panel,
 .summary-panel {
-    width: 100%;
-    min-width: 0;
+  width: 100%;
+  min-width: 0;
 
-    padding: 26px;
+  padding: 26px;
 
-    background:
-        linear-gradient(
-            145deg,
-            #191919,
-            #111111
-        );
+  background: linear-gradient(145deg, #191919, #111111);
 
-    border: 1px solid var(--border);
-    border-radius: var(--radius-large);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-large);
 
-    box-shadow: var(--shadow);
+  box-shadow: var(--shadow);
 }
-
 
 /* CABEÇALHO DAS SEÇÕES */
 
 .panel-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
 
-    margin-bottom: 23px;
+  margin-bottom: 23px;
 }
 
 .heading-content {
-    display: flex;
-    align-items: center;
-    gap: 13px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
 
-    min-width: 0;
+  min-width: 0;
 }
-
 
 /* NÚMERO DA ETAPA */
 
 .step-number {
-    width: 36px;
-    height: 36px;
+  width: 36px;
+  height: 36px;
 
-    flex-shrink: 0;
+  flex-shrink: 0;
 
-    display: grid;
-    place-items: center;
+  display: grid;
+  place-items: center;
 
-    color: #ff858a;
-    background: rgba(237, 28, 36, .15);
+  color: #ff858a;
+  background: rgba(237, 28, 36, 0.15);
 
-    border-radius: 10px;
+  border-radius: 10px;
 
-    font-size: .85rem;
-    font-weight: 900;
+  font-size: 0.85rem;
+  font-weight: 900;
 }
-
 
 /* TÍTULOS DOS PAINÉIS */
 
 .panel-heading h3,
 .panel-heading h4 {
-    color: var(--text);
+  color: var(--text);
 
-    font-size: 1.15rem;
-    font-weight: 800;
-    line-height: 1.35;
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.35;
 }
-
 
 /* TEXTO AUXILIAR */
 
 .muted-text {
-    margin-top: 4px;
+  margin-top: 4px;
 
-    color: var(--muted);
+  color: var(--muted);
 
-    font-size: .85rem;
-    line-height: 1.5;
+  font-size: 0.85rem;
+  line-height: 1.5;
 }
-
 
 /* ÍCONES DAS SEÇÕES */
 
 .section-icon {
-    font-size: 1.45rem;
+  font-size: 1.45rem;
 }
-
 
 /* =====================================================
    PASSO 9 — FORMA DE PAGAMENTO
@@ -420,132 +390,124 @@ input {
 ===================================================== */
 
 .payment-container {
-    position: relative;
+  position: relative;
 }
-
 
 /* CARTÃO VISUAL DO PAGAMENTO */
 
 .payment-method {
-    display: flex;
-    align-items: center;
-    gap: 17px;
+  display: flex;
+  align-items: center;
+  gap: 17px;
 
-    width: 100%;
+  width: 100%;
 
-    padding: 19px;
+  padding: 19px;
 
-    background:
-        linear-gradient(
-            110deg,
-            rgba(237, 28, 36, .12),
-            rgba(237, 28, 36, .03)
-        );
+  background: linear-gradient(
+    110deg,
+    rgba(237, 28, 36, 0.12),
+    rgba(237, 28, 36, 0.03)
+  );
 
-    border: 1px solid rgba(237, 28, 36, .45);
-    border-radius: var(--radius-medium);
+  border: 1px solid rgba(237, 28, 36, 0.45);
+  border-radius: var(--radius-medium);
 }
-
 
 /* SÍMBOLO DO PAGAMENTO */
 
 .payment-symbol {
-    width: 55px;
-    height: 55px;
+  width: 55px;
+  height: 55px;
 
-    flex-shrink: 0;
+  flex-shrink: 0;
 
-    display: grid;
-    place-items: center;
+  display: grid;
+  place-items: center;
 
-    color: #ff888d;
-    background: rgba(237, 28, 36, .15);
+  color: #ff888d;
+  background: rgba(237, 28, 36, 0.15);
 
-    border: 1px solid rgba(237, 28, 36, .3);
-    border-radius: 12px;
+  border: 1px solid rgba(237, 28, 36, 0.3);
+  border-radius: 12px;
 
-    font-size: 1.1rem;
-    font-weight: 900;
+  font-size: 1.1rem;
+  font-weight: 900;
 }
-
 
 /* INFORMAÇÕES DO PAGAMENTO */
 
 .payment-info {
-    flex: 1;
-    min-width: 0;
+  flex: 1;
+  min-width: 0;
 }
 
 .payment-title {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
 
-    margin-bottom: 5px;
+  margin-bottom: 5px;
 }
 
 .payment-title h4 {
-    color: var(--text);
+  color: var(--text);
 
-    font-size: 1.08rem;
-    font-weight: 800;
-    line-height: 1.4;
+  font-size: 1.08rem;
+  font-weight: 800;
+  line-height: 1.4;
 }
-
 
 /* STATUS DO PAGAMENTO */
 
 .payment-status {
-    padding: 4px 10px;
+  padding: 4px 10px;
 
-    color: #ff9296;
-    background: rgba(237, 28, 36, .12);
+  color: #ff9296;
+  background: rgba(237, 28, 36, 0.12);
 
-    border: 1px solid rgba(237, 28, 36, .3);
-    border-radius: 30px;
+  border: 1px solid rgba(237, 28, 36, 0.3);
+  border-radius: 30px;
 
-    font-size: .72rem;
-    font-weight: 800;
+  font-size: 0.72rem;
+  font-weight: 800;
 }
-
 
 /* DESCRIÇÃO */
 
 .payment-info p {
-    color: var(--muted);
+  color: var(--muted);
 
-    font-size: .91rem;
-    line-height: 1.6;
+  font-size: 0.91rem;
+  line-height: 1.6;
 }
-
 
 /* DETALHE DO PAGAMENTO */
 
 .payment-detail {
-    display: inline-block;
+  display: inline-block;
 
-    margin-top: 8px;
+  margin-top: 8px;
 
-    color: #d8d8d8;
+  color: #d8d8d8;
 
-    font-size: .82rem;
-    font-weight: 700;
+  font-size: 0.82rem;
+  font-weight: 700;
 }
-
 
 /* =====================================================
    PASSO 10 — PAINÉIS DE INFORMAÇÃO
 ===================================================== */
 
 .payment-info-panel {
-    margin-top: 18px;
-    padding: 21px;
+  margin-top: 18px;
+  padding: 21px;
 
-    background: #101010;
+  background: #101010;
 
-    border: 1px solid var(--border-light);
-    border-radius: var(--radius-medium);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-medium);
 }
 
 /* Respeita o atributo hidden do HTML */
@@ -553,475 +515,448 @@ input {
 .payment-info-panel[hidden],
 .installment-result[hidden],
 .payment-feedback[hidden] {
-    display: none !important;
+  display: none !important;
 }
-
 
 /* TÍTULO DO PAINEL */
 
 .payment-info-panel h3 {
-    margin-bottom: 9px;
+  margin-bottom: 9px;
 
-    color: var(--red-light);
+  color: var(--red-light);
 
-    font-size: 1.15rem;
-    font-weight: 800;
-    line-height: 1.4;
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.4;
 }
-
 
 /* TEXTO DOS PAINÉIS */
 
 .payment-info-panel p {
-    color: var(--muted);
+  color: var(--muted);
 
-    font-size: .92rem;
-    line-height: 1.75;
+  font-size: 0.92rem;
+  line-height: 1.75;
 }
-
 
 /* RESULTADO DO PARCELAMENTO */
 
 .installment-result {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
 
-    margin-top: 18px;
-    padding: 15px;
+  margin-top: 18px;
+  padding: 15px;
 
-    background: #1e1e1e;
+  background: #1e1e1e;
 
-    border: 1px solid var(--border);
-    border-radius: var(--radius-small);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
 }
 
 .installment-result span {
-    color: var(--muted);
-    font-size: .88rem;
+  color: var(--muted);
+  font-size: 0.88rem;
 }
 
 .installment-result strong {
-    color: var(--red-light);
-    font-size: 1rem;
-    font-weight: 800;
+  color: var(--red-light);
+  font-size: 1rem;
+  font-weight: 800;
 }
-
 
 /* =====================================================
    PASSO 11 — CAIXA DE INFORMAÇÕES
 ===================================================== */
 
 .information-box {
-    display: flex;
-    align-items: flex-start;
-    gap: 13px;
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
 
-    margin-top: 19px;
-    padding: 17px;
+  margin-top: 19px;
+  padding: 17px;
 
-    background: #111111;
+  background: #111111;
 
-    border: 1px solid var(--border-light);
-    border-radius: var(--radius-medium);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-medium);
 }
 
 .information-icon {
-    flex-shrink: 0;
+  flex-shrink: 0;
 
-    font-size: 1.2rem;
+  font-size: 1.2rem;
 }
 
 .information-box strong {
-    color: #eeeeee;
+  color: #eeeeee;
 
-    font-size: .94rem;
-    font-weight: 800;
+  font-size: 0.94rem;
+  font-weight: 800;
 }
 
 .information-box p {
-    margin-top: 6px;
+  margin-top: 6px;
 
-    color: var(--muted);
+  color: var(--muted);
 
-    font-size: .86rem;
-    line-height: 1.7;
+  font-size: 0.86rem;
+  line-height: 1.7;
 }
-
 
 /* =====================================================
    PASSO 12 — AVISO DE SEGURANÇA
 ===================================================== */
 
 .security-note {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
 
-    margin-top: 21px;
-    padding-top: 17px;
+  margin-top: 21px;
+  padding-top: 17px;
 
-    border-top: 1px solid var(--border);
+  border-top: 1px solid var(--border);
 }
 
 .security-note > span {
-    flex-shrink: 0;
-    font-size: 1.1rem;
+  flex-shrink: 0;
+  font-size: 1.1rem;
 }
 
 .security-note p {
-    color: var(--muted);
+  color: var(--muted);
 
-    font-size: .84rem;
-    line-height: 1.7;
+  font-size: 0.84rem;
+  line-height: 1.7;
 }
-
 
 /* =====================================================
    PASSO 13 — AVISO DE PAGAMENTO NÃO IDENTIFICADO
 ===================================================== */
 
 .payment-feedback {
-    margin-top: 18px;
-    padding: 17px;
+  margin-top: 18px;
+  padding: 17px;
 
-    background: rgba(237, 28, 36, .08);
+  background: rgba(237, 28, 36, 0.08);
 
-    border: 1px solid rgba(237, 28, 36, .35);
-    border-radius: var(--radius-medium);
+  border: 1px solid rgba(237, 28, 36, 0.35);
+  border-radius: var(--radius-medium);
 }
 
 .payment-feedback strong {
-    display: block;
+  display: block;
 
-    color: #ff8b90;
+  color: #ff8b90;
 
-    font-size: .95rem;
-    font-weight: 800;
+  font-size: 0.95rem;
+  font-weight: 800;
 }
 
 .payment-feedback p {
-    margin-top: 6px;
+  margin-top: 6px;
 
-    color: var(--muted);
+  color: var(--muted);
 
-    font-size: .86rem;
-    line-height: 1.65;
+  font-size: 0.86rem;
+  line-height: 1.65;
 }
 
 .payment-feedback a {
-    display: inline-block;
+  display: inline-block;
 
-    margin-top: 12px;
+  margin-top: 12px;
 
-    color: #ff858a;
+  color: #ff858a;
 
-    font-size: .87rem;
-    font-weight: 800;
+  font-size: 0.87rem;
+  font-weight: 800;
 
-    text-decoration: underline;
-    text-underline-offset: 4px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
-
 
 /* =====================================================
    PASSO 14 — INFORMAÇÕES DO PEDIDO
 ===================================================== */
 
 .order-information {
-    display: flex;
-    align-items: flex-start;
-    gap: 15px;
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
 }
-
 
 /* ÍCONE DO PEDIDO */
 
 .information-icon-box {
-    width: 50px;
-    height: 50px;
+  width: 50px;
+  height: 50px;
 
-    flex-shrink: 0;
+  flex-shrink: 0;
 
-    display: grid;
-    place-items: center;
+  display: grid;
+  place-items: center;
 
-    background: rgba(237, 28, 36, .12);
+  background: rgba(237, 28, 36, 0.12);
 
-    border-radius: 12px;
+  border-radius: 12px;
 
-    font-size: 1.35rem;
+  font-size: 1.35rem;
 }
-
 
 /* TÍTULO DO PEDIDO */
 
 .order-information strong {
-    color: var(--text);
+  color: var(--text);
 
-    font-size: .96rem;
-    font-weight: 800;
+  font-size: 0.96rem;
+  font-weight: 800;
 }
-
 
 /* DESCRIÇÃO DO PEDIDO */
 
 .order-information p {
-    margin-top: 5px;
+  margin-top: 5px;
 
-    color: var(--muted);
+  color: var(--muted);
 
-    font-size: .87rem;
-    line-height: 1.7;
+  font-size: 0.87rem;
+  line-height: 1.7;
 }
-
 
 /* LINK PARA REVISAR */
 
 .review-link {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 
-    margin-top: 21px;
-    padding: 15px 17px;
+  margin-top: 21px;
+  padding: 15px 17px;
 
-    color: #eeeeee;
-    background: #101010;
+  color: #eeeeee;
+  background: #101010;
 
-    border: 1px solid var(--border);
-    border-radius: var(--radius-small);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
 
-    font-size: .9rem;
-    font-weight: 700;
+  font-size: 0.9rem;
+  font-weight: 700;
 
-    transition: var(--transition);
+  transition: var(--transition);
 }
 
 .review-link:hover {
-    color: var(--red-light);
-    background: rgba(237, 28, 36, .07);
-    border-color: var(--red);
+  color: var(--red-light);
+  background: rgba(237, 28, 36, 0.07);
+  border-color: var(--red);
 }
 
 .review-link span {
-    font-size: 1.2rem;
+  font-size: 1.2rem;
 }
-
 
 /* =====================================================
    PASSO 15 — RESUMO DA COMPRA
 ===================================================== */
 
 .summary-panel {
-    position: sticky;
-    top: 20px;
+  position: sticky;
+  top: 20px;
 
-    border-color: #583033;
+  border-color: #583033;
 }
-
 
 /* TÍTULO DO RESUMO */
 
 .summary-panel h3 {
-    margin: 7px 0 25px;
+  margin: 7px 0 25px;
 
-    color: var(--text);
+  color: var(--text);
 
-    font-size: 1.4rem;
-    font-weight: 900;
-    letter-spacing: -.3px;
-    line-height: 1.3;
+  font-size: 1.4rem;
+  font-weight: 900;
+  letter-spacing: -0.3px;
+  line-height: 1.3;
 }
-
 
 /* LINHAS DO RESUMO */
 
 .summary-line {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 15px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
 
-    margin: 16px 0;
+  margin: 16px 0;
 }
 
 .summary-line span {
-    color: var(--muted);
+  color: var(--muted);
 
-    font-size: .9rem;
-    line-height: 1.5;
+  font-size: 0.9rem;
+  line-height: 1.5;
 }
 
 .summary-line strong {
-    color: var(--text);
+  color: var(--text);
 
-    font-size: .92rem;
-    font-weight: 800;
-    text-align: right;
+  font-size: 0.92rem;
+  font-weight: 800;
+  text-align: right;
 
-    white-space: nowrap;
+  white-space: nowrap;
 }
-
 
 /* SEPARADOR */
 
 .summary-divider {
-    height: 1px;
+  height: 1px;
 
-    margin: 22px 0;
+  margin: 22px 0;
 
-    background: var(--border);
+  background: var(--border);
 }
-
 
 /* TOTAL */
 
 .total-line {
-    display: grid;
-    gap: 5px;
+  display: grid;
+  gap: 5px;
 }
 
 .total-line span {
-    color: var(--muted);
+  color: var(--muted);
 
-    font-size: .92rem;
-    font-weight: 600;
+  font-size: 0.92rem;
+  font-weight: 600;
 }
 
 .total-line strong {
-    color: var(--red-light);
+  color: var(--red-light);
 
-    font-size: 1.9rem;
-    font-weight: 900;
-    letter-spacing: -.5px;
-    line-height: 1.3;
+  font-size: 1.9rem;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  line-height: 1.3;
 }
-
 
 /* AVISO DO RESUMO */
 
 .summary-note {
-    margin: 15px 0 20px;
+  margin: 15px 0 20px;
 
-    color: var(--muted);
+  color: var(--muted);
 
-    font-size: .83rem;
-    line-height: 1.7;
+  font-size: 0.83rem;
+  line-height: 1.7;
 }
-
 
 /* =====================================================
    PASSO 16 — BOTÃO PRINCIPAL
 ===================================================== */
 
 .primary-button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
 
-    width: 100%;
-    min-height: 54px;
+  width: 100%;
+  min-height: 54px;
 
-    padding: 14px 17px;
+  padding: 14px 17px;
 
-    color: white;
+  color: white;
 
-    background:
-        linear-gradient(
-            105deg,
-            var(--red-dark),
-            var(--red)
-        );
+  background: linear-gradient(105deg, var(--red-dark), var(--red));
 
-    border: 1px solid transparent;
-    border-radius: var(--radius-small);
+  border: 1px solid transparent;
+  border-radius: var(--radius-small);
 
-    font-size: .94rem;
-    font-weight: 800;
-    letter-spacing: .2px;
-    text-align: center;
+  font-size: 0.94rem;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  text-align: center;
 
-    cursor: pointer;
+  cursor: pointer;
 
-    transition: var(--transition);
+  transition: var(--transition);
 }
 
 .primary-button:hover {
-    transform: translateY(-2px);
-    filter: brightness(1.12);
+  transform: translateY(-2px);
+  filter: brightness(1.12);
 }
-
 
 /* =====================================================
    PASSO 17 — LINK PARA CONTINUAR COMPRANDO
 ===================================================== */
 
 .continue-link {
-    display: block;
+  display: block;
 
-    margin-top: 16px;
+  margin-top: 16px;
 
-    color: #d0d0d0;
+  color: #d0d0d0;
 
-    font-size: .88rem;
-    font-weight: 700;
-    text-align: center;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-align: center;
 
-    transition: color var(--transition);
+  transition: color var(--transition);
 }
 
 .continue-link:hover {
-    color: var(--red-light);
+  color: var(--red-light);
 }
-
 
 /* =====================================================
    PASSO 18 — AVISO DE CONFIANÇA
 ===================================================== */
 
 .trust-note {
-    display: flex;
-    align-items: flex-start;
-    gap: 11px;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
 
-    margin-top: 22px;
-    padding-top: 17px;
+  margin-top: 22px;
+  padding-top: 17px;
 
-    border-top: 1px solid var(--border);
+  border-top: 1px solid var(--border);
 }
 
 .trust-note > span {
-    flex-shrink: 0;
-    font-size: 1.15rem;
+  flex-shrink: 0;
+  font-size: 1.15rem;
 }
 
 .trust-note p {
-    color: var(--muted);
+  color: var(--muted);
 
-    font-size: .82rem;
-    line-height: 1.65;
+  font-size: 0.82rem;
+  line-height: 1.65;
 }
-
 
 /* =====================================================
    PASSO 19 — RODAPÉ
 ===================================================== */
 
 .page-footer {
-    padding: 30px 0 12px;
+  padding: 30px 0 12px;
 
-    color: var(--muted);
+  color: var(--muted);
 
-    font-size: .86rem;
-    line-height: 1.6;
-    text-align: center;
+  font-size: 0.86rem;
+  line-height: 1.6;
+  text-align: center;
 }
-
 
 /* =====================================================
    PASSO 20 — ACESSIBILIDADE
@@ -1029,206 +964,581 @@ input {
 
 a:focus-visible,
 button:focus-visible {
-    outline: 2px solid var(--red-light);
-    outline-offset: 4px;
+  outline: 2px solid var(--red-light);
+  outline-offset: 4px;
 }
-
 
 /* =====================================================
    PASSO 21 — TABLETS
 ===================================================== */
 
 @media (max-width: 1000px) {
+  .checkout-grid {
+    grid-template-columns: 1fr;
+  }
 
-    .checkout-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .summary-panel {
-        position: static;
-    }
-
+  .summary-panel {
+    position: static;
+  }
 }
-
 
 /* =====================================================
    PASSO 22 — CELULARES
 ===================================================== */
 
 @media (max-width: 650px) {
+  /* CABEÇALHO */
 
-    /* CABEÇALHO */
+  .site-header {
+    flex-wrap: wrap;
+    justify-content: space-between;
 
-    .site-header {
-        flex-wrap: wrap;
-        justify-content: space-between;
+    padding: 16px 5%;
+    gap: 15px;
+  }
 
-        padding: 16px 5%;
-        gap: 15px;
-    }
+  .brand {
+    font-size: 1.3rem;
+  }
 
-    .brand {
-        font-size: 1.3rem;
-    }
+  .header-title {
+    order: 3;
 
-    .header-title {
-        order: 3;
+    width: 100%;
 
-        width: 100%;
+    text-align: left;
+  }
 
-        text-align: left;
-    }
+  .header-title h1 {
+    font-size: 1.2rem;
+  }
 
-    .header-title h1 {
-        font-size: 1.2rem;
-    }
+  .back-link {
+    padding: 9px 11px;
 
-    .back-link {
-        padding: 9px 11px;
+    font-size: 0.82rem;
+  }
 
-        font-size: .82rem;
-    }
+  /* CONTEÚDO */
 
+  .page-container {
+    width: 92%;
 
-    /* CONTEÚDO */
+    padding-top: 22px;
+  }
 
-    .page-container {
-        width: 92%;
+  .page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 15px;
+  }
 
-        padding-top: 22px;
-    }
+  .page-heading h2 {
+    font-size: 1.85rem;
+  }
 
-    .page-heading {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 15px;
-    }
+  .page-heading p {
+    font-size: 0.92rem;
+  }
 
-    .page-heading h2 {
-        font-size: 1.85rem;
-    }
+  /* PAINÉIS */
 
-    .page-heading p {
-        font-size: .92rem;
-    }
+  .panel,
+  .summary-panel {
+    padding: 19px;
+  }
 
+  .panel-heading h3 {
+    font-size: 1.05rem;
+  }
 
-    /* PAINÉIS */
+  /* PAGAMENTO */
 
-    .panel,
-    .summary-panel {
-        padding: 19px;
-    }
+  .payment-method {
+    align-items: flex-start;
 
-    .panel-heading h3 {
-        font-size: 1.05rem;
-    }
+    padding: 15px;
+    gap: 12px;
+  }
 
+  .payment-symbol {
+    width: 47px;
+    height: 47px;
 
-    /* PAGAMENTO */
+    font-size: 1rem;
+  }
 
-    .payment-method {
-        align-items: flex-start;
+  .payment-title h4 {
+    font-size: 0.98rem;
+  }
 
-        padding: 15px;
-        gap: 12px;
-    }
+  .payment-info p {
+    font-size: 0.86rem;
+  }
 
-    .payment-symbol {
-        width: 47px;
-        height: 47px;
+  /* INFORMAÇÕES */
 
-        font-size: 1rem;
-    }
+  .payment-info-panel {
+    padding: 16px;
+  }
 
-    .payment-title h4 {
-        font-size: .98rem;
-    }
+  .information-box {
+    padding: 14px;
+  }
 
-    .payment-info p {
-        font-size: .86rem;
-    }
+  /* RESUMO */
 
+  .summary-panel h3 {
+    font-size: 1.25rem;
+  }
 
-    /* INFORMAÇÕES */
-
-    .payment-info-panel {
-        padding: 16px;
-    }
-
-    .information-box {
-        padding: 14px;
-    }
-
-
-    /* RESUMO */
-
-    .summary-panel h3 {
-        font-size: 1.25rem;
-    }
-
-    .total-line strong {
-        font-size: 1.65rem;
-    }
-
+  .total-line strong {
+    font-size: 1.65rem;
+  }
 }
-
 
 /* =====================================================
    PASSO 23 — CELULARES PEQUENOS
 ===================================================== */
 
 @media (max-width: 380px) {
+  .page-container {
+    width: 94%;
+  }
 
-    .page-container {
-        width: 94%;
-    }
+  .panel,
+  .summary-panel {
+    padding: 15px;
+  }
 
-    .panel,
-    .summary-panel {
-        padding: 15px;
-    }
+  .brand {
+    font-size: 1.15rem;
+  }
 
-    .brand {
-        font-size: 1.15rem;
-    }
+  .back-link {
+    font-size: 0.75rem;
+  }
 
-    .back-link {
-        font-size: .75rem;
-    }
+  .page-heading h2 {
+    font-size: 1.6rem;
+  }
 
-    .page-heading h2 {
-        font-size: 1.6rem;
-    }
+  .summary-line span,
+  .summary-line strong {
+    font-size: 0.82rem;
+  }
 
-    .summary-line span,
-    .summary-line strong {
-        font-size: .82rem;
-    }
-
-    .total-line strong {
-        font-size: 1.5rem;
-    }
-
+  .total-line strong {
+    font-size: 1.5rem;
+  }
 }
-
 
 /* =====================================================
    PASSO 24 — REDUÇÃO DE MOVIMENTO
 ===================================================== */
 
 @media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 
-    *,
-    *::before,
-    *::after {
-        scroll-behavior: auto !important;
-        animation-duration: .01ms !important;
-        transition-duration: .01ms !important;
+  /* =========================================
+   ROCKLIFE STORE - CHECKOUT DARK ROCK
+========================================= */
+
+  :root {
+    --checkout-bg: #090909;
+    --checkout-panel: #171717;
+    --checkout-panel-hover: #202020;
+    --checkout-red: #c81020;
+    --checkout-red-light: #ed2939;
+    --checkout-text: #f5f5f5;
+    --checkout-muted: #a5a5a5;
+    --checkout-border: rgba(255, 255, 255, 0.09);
+  }
+
+  body {
+    background: var(--checkout-bg);
+    color: var(--checkout-text);
+    font-family: Arial, Helvetica, sans-serif;
+  }
+
+  /* CABEÇALHO */
+
+  .site-header {
+    background: #090909;
+    border-bottom: 1px solid rgba(200, 16, 32, 0.45);
+    padding: 22px 5%;
+  }
+
+  .brand {
+    color: white;
+    font-size: 27px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-decoration: none;
+  }
+
+  .brand span {
+    color: var(--checkout-red-light);
+  }
+
+  .brand small {
+    color: #aaaaaa;
+    font-size: 11px;
+  }
+
+  .header-title h1 {
+    color: white;
+    font-size: 28px;
+  }
+
+  .eyebrow {
+    color: var(--checkout-red-light);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 2px;
+  }
+
+  .back-link {
+    color: #dddddd;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .back-link:hover {
+    color: var(--checkout-red-light);
+  }
+
+  /* CONTEÚDO */
+
+  .page-container {
+    width: min(1200px, 92%);
+    margin: 40px auto;
+  }
+
+  .breadcrumb a {
+    color: var(--checkout-red-light);
+    text-decoration: none;
+  }
+
+  .page-heading h2 {
+    color: white;
+    font-size: clamp(25px, 4vw, 36px);
+    font-weight: 900;
+  }
+
+  .page-heading p,
+  .muted-text,
+  .helper-text {
+    color: var(--checkout-muted);
+    line-height: 1.6;
+  }
+
+  .secure-label {
+    color: #dddddd;
+    background: #171717;
+    border: 1px solid var(--checkout-border);
+    border-radius: 30px;
+    padding: 10px 16px;
+  }
+
+  /* PAINÉIS */
+
+  .panel,
+  .summary-panel {
+    background: linear-gradient(145deg, #1b1b1b, #111111);
+    border: 1px solid var(--checkout-border);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
+  }
+
+  .panel-heading {
+    border-bottom: 1px solid var(--checkout-border);
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+  }
+
+  .panel-heading h3 {
+    color: white;
+    font-size: 19px;
+  }
+
+  .step-number {
+    color: var(--checkout-red-light);
+    font-weight: 900;
+  }
+
+  /* PRODUTOS DO CARRINHO */
+
+  .cart-item {
+    background: #202020;
+    border: 1px solid var(--checkout-border);
+    border-radius: 9px;
+    padding: 16px;
+  }
+
+  .product-thumb {
+    background: #111111;
+    border: 1px solid rgba(200, 16, 32, 0.4);
+    border-radius: 8px;
+  }
+
+  .product-info h4 {
+    color: white;
+  }
+
+  .product-info p,
+  .product-category,
+  .quantity,
+  .product-price span {
+    color: var(--checkout-muted);
+  }
+
+  .product-price strong {
+    color: var(--checkout-red-light);
+    font-size: 19px;
+  }
+
+  /* ENTREGA E CUPOM */
+
+  input,
+  select,
+  textarea {
+    background: #101010;
+    color: white;
+    border: 1px solid #383838;
+    border-radius: 6px;
+    padding: 12px 14px;
+  }
+
+  input::placeholder {
+    color: #777777;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    border-color: var(--checkout-red-light);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(200, 16, 32, 0.15);
+  }
+
+  /* FORMAS DE PAGAMENTO */
+
+  .payment-choice {
+    background: #202020;
+    border: 1px solid #363636;
+    border-radius: 9px;
+    transition: 0.2s ease;
+  }
+
+  .payment-choice:hover,
+  .payment-choice:has(input:checked) {
+    background: rgba(200, 16, 32, 0.1);
+    border-color: var(--checkout-red);
+  }
+
+  .payment-text,
+  .payment-method {
+    color: white;
+  }
+
+  .payment-symbol {
+    color: var(--checkout-red-light);
+  }
+
+  .payment-radio {
+    accent-color: var(--checkout-red);
+  }
+
+  .installment-choice {
+    background: #202020;
+    border: 1px solid var(--checkout-border);
+    border-radius: 7px;
+  }
+
+  .installment-choice:has(input:checked) {
+    border-color: var(--checkout-red-light);
+    background: rgba(200, 16, 32, 0.12);
+  }
+
+  .installment-number,
+  .installment-price {
+    color: white;
+  }
+
+  .installment-detail,
+  .installment-notice {
+    color: var(--checkout-muted);
+  }
+
+  /* RESUMO DA COMPRA */
+
+  .summary-panel {
+    background: #151515;
+    border-top: 3px solid var(--checkout-red);
+  }
+
+  .summary-panel .eyebrow {
+    color: var(--checkout-red-light);
+  }
+
+  .summary-line {
+    color: #cccccc;
+  }
+
+  .summary-divider {
+    border-color: var(--checkout-border);
+  }
+
+  .total-line {
+    color: white;
+    font-size: 21px;
+    font-weight: 900;
+  }
+
+  .total-line strong {
+    color: var(--checkout-red-light);
+  }
+
+  /* BOTÕES */
+
+  .primary-button,
+  .secondary-button {
+    min-height: 45px;
+    padding: 12px 18px;
+    border-radius: 6px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: 0.2s ease;
+  }
+
+  .primary-button {
+    background: var(--checkout-red);
+    color: white;
+    border: 1px solid var(--checkout-red);
+  }
+
+  .primary-button:hover {
+    background: var(--checkout-red-light);
+    transform: translateY(-2px);
+  }
+
+  .secondary-button {
+    background: #242424;
+    color: white;
+    border: 1px solid #444444;
+  }
+
+  .secondary-button:hover {
+    background: #333333;
+    border-color: var(--checkout-red-light);
+  }
+
+  .primary-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* TELA DE PAGAMENTO */
+
+  .payment-info-panel,
+  .information-box,
+  .order-information,
+  .security-note,
+  .trust-note {
+    background: #1c1c1c;
+    border: 1px solid var(--checkout-border);
+    border-radius: 8px;
+    padding: 16px;
+  }
+
+  .payment-title,
+  .information-icon,
+  .payment-status {
+    color: var(--checkout-red-light);
+  }
+
+  .payment-detail,
+  .payment-info-panel p,
+  .information-box p {
+    color: #bbbbbb;
+    line-height: 1.7;
+  }
+
+  .payment-feedback {
+    border-left: 3px solid var(--checkout-red);
+    background: #211416;
+    padding: 15px;
+    color: #eeeeee;
+  }
+
+  .review-link,
+  .continue-link {
+    color: var(--checkout-red-light);
+    text-decoration: none;
+  }
+
+  .review-link:hover,
+  .continue-link:hover {
+    color: white;
+  }
+
+  /* RODAPÉ */
+
+  .page-footer {
+    border-top: 1px solid var(--checkout-border);
+    color: #888888;
+  }
+
+  /* RESPONSIVIDADE */
+
+  @media (max-width: 850px) {
+    .checkout-grid {
+      grid-template-columns: 1fr;
     }
 
-}
+    .page-container {
+      width: 94%;
+    }
 
+    .panel,
+    .summary-panel {
+      padding: 18px;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .site-header {
+      padding: 18px 15px;
+      gap: 15px;
+    }
+
+    .header-title h1 {
+      font-size: 23px;
+    }
+
+    .cart-item {
+      gap: 12px;
+    }
+
+    .page-heading {
+      gap: 15px;
+    }
+
+    .primary-button,
+    .secondary-button {
+      width: 100%;
+    }
+  }
+}
 
 /* =====================================================
    FIM DO CSS — ROCKLIFE STORE

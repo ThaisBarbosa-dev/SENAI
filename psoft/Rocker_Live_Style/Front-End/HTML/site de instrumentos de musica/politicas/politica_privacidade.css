@@ -1,174 +1,333 @@
-
 /* =====================================
    ROCKLIFE STORE - POLÍTICA DE PRIVACIDADE
 ===================================== */
 
 /* Reset */
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 /* Página */
 .privacy-page {
-    min-height: 100vh;
-    background: #0b0b0f;
-    color: #f5f5f5;
-    font-family: Arial, Helvetica, sans-serif;
-    line-height: 1.7;
+  min-height: 100vh;
+  background: #0b0b0f;
+  color: #f5f5f5;
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.7;
 }
 
 /* Cabeçalho */
 .privacy-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 22px 8%;
-    background: #15151b;
-    border-bottom: 2px solid #b5121b;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 8%;
+  background: #15151b;
+  border-bottom: 2px solid #b5121b;
 }
 
 /* Logo */
 .privacy-logo {
-    display: flex;
-    flex-direction: column;
-    text-decoration: none;
-    color: white;
-    font-weight: bold;
-    font-size: 24px;
-    line-height: 1.1;
-    letter-spacing: 2px;
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: white;
+  font-weight: bold;
+  font-size: 24px;
+  line-height: 1.1;
+  letter-spacing: 2px;
 }
 
 .privacy-logo span:last-child {
-    color: #e21b2d;
-    font-size: 14px;
-    letter-spacing: 3px;
+  color: #e21b2d;
+  font-size: 14px;
+  letter-spacing: 3px;
 }
 
 /* Botão voltar */
 .btn-voltar {
-    color: white;
-    text-decoration: none;
-    border: 1px solid #e21b2d;
-    padding: 10px 18px;
-    border-radius: 6px;
-    transition: 0.3s;
+  color: white;
+  text-decoration: none;
+  border: 1px solid #e21b2d;
+  padding: 10px 18px;
+  border-radius: 6px;
+  transition: 0.3s;
 }
 
 .btn-voltar:hover {
-    background: #b5121b;
+  background: #b5121b;
 }
 
 /* Conteúdo */
 .privacy-container {
-    width: 100%;
-    max-width: 1000px;
-    margin: 50px auto;
-    padding: 0 20px;
+  width: 100%;
+  max-width: 1000px;
+  margin: 50px auto;
+  padding: 0 20px;
 }
 
 /* Caixa principal */
 .privacy-card {
-    background: #17171e;
-    padding: 45px;
-    border: 1px solid #303039;
-    border-radius: 12px;
-    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.4);
+  background: #17171e;
+  padding: 45px;
+  border: 1px solid #303039;
+  border-radius: 12px;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.4);
 }
 
 /* Título */
 .privacy-card h1 {
-    color: #e21b2d;
-    font-size: 34px;
-    margin-bottom: 12px;
+  color: #e21b2d;
+  font-size: 34px;
+  margin-bottom: 12px;
 }
 
 /* Subtítulo */
 .privacy-subtitle {
-    color: #aaa;
-    font-size: 16px;
-    margin-bottom: 35px;
-    border-bottom: 1px solid #383840;
-    padding-bottom: 25px;
+  color: #aaa;
+  font-size: 16px;
+  margin-bottom: 35px;
+  border-bottom: 1px solid #383840;
+  padding-bottom: 25px;
 }
 
 /* Seções */
 .privacy-card section {
-    margin-bottom: 30px;
-    padding-bottom: 25px;
-    border-bottom: 1px solid #303039;
+  margin-bottom: 30px;
+  padding-bottom: 25px;
+  border-bottom: 1px solid #303039;
 }
 
 .privacy-card h2 {
-    color: #e21b2d;
-    font-size: 21px;
-    margin-bottom: 12px;
+  color: #e21b2d;
+  font-size: 21px;
+  margin-bottom: 12px;
 }
 
 .privacy-card p {
-    color: #d0d0d0;
-    margin-bottom: 12px;
+  color: #d0d0d0;
+  margin-bottom: 12px;
 }
 
 /* Listas */
 .privacy-card ul {
-    padding-left: 25px;
-    color: #d0d0d0;
+  padding-left: 25px;
+  color: #d0d0d0;
 }
 
 .privacy-card li {
-    margin-bottom: 8px;
+  margin-bottom: 8px;
 }
 
 /* Data */
 .privacy-date {
-    color: #999 !important;
-    font-size: 13px;
-    margin-top: 25px;
+  color: #999 !important;
+  font-size: 13px;
+  margin-top: 25px;
 }
 
 /* Rodapé */
 .privacy-footer {
-    text-align: center;
-    background: #15151b;
-    padding: 25px;
-    color: #888;
-    border-top: 1px solid #303039;
+  text-align: center;
+  background: #15151b;
+  padding: 25px;
+  color: #888;
+  border-top: 1px solid #303039;
 }
 
 /* Responsividade */
 @media (max-width: 600px) {
+  .privacy-header {
+    padding: 18px;
+    gap: 15px;
+  }
 
+  .privacy-logo {
+    font-size: 19px;
+  }
+
+  .btn-voltar {
+    font-size: 12px;
+    padding: 8px 10px;
+  }
+
+  .privacy-container {
+    margin: 25px auto;
+    padding: 0 12px;
+  }
+
+  .privacy-card {
+    padding: 22px 18px;
+  }
+
+  .privacy-card h1 {
+    font-size: 26px;
+  }
+
+  .privacy-card h2 {
+    font-size: 18px;
+  }
+
+  /* =========================================
+   ROCKLIFE STORE - PRIVACIDADE DARK ROCK
+========================================= */
+
+  .privacy-page {
+    background: #080808;
+    color: #eeeeee;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+
+  /* CABEÇALHO */
+
+  .privacy-header {
+    background: #090909;
+    border-bottom: 1px solid rgba(200, 16, 32, 0.45);
+    padding: 22px 5%;
+  }
+
+  .privacy-logo {
+    color: #ed2939;
+    font-size: 27px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    text-decoration: none;
+  }
+
+  .privacy-logo span:last-child {
+    color: #aaaaaa;
+    font-size: 15px;
+  }
+
+  /* BOTÃO VOLTAR */
+
+  .btn-voltar {
+    display: inline-block;
+    padding: 11px 20px;
+
+    background: #191919;
+    color: white;
+
+    border: 1px solid #393939;
+    border-radius: 6px;
+
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+
+    transition: 0.2s ease;
+  }
+
+  .btn-voltar:hover {
+    background: #c81020;
+    border-color: #c81020;
+  }
+
+  /* CONTEÚDO */
+
+  .privacy-container {
+    width: min(1000px, 92%);
+    margin: 45px auto;
+  }
+
+  .privacy-card {
+    padding: clamp(22px, 5vw, 48px);
+
+    background: linear-gradient(145deg, #191919, #101010);
+
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-top: 3px solid #c81020;
+    border-radius: 12px;
+
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.4);
+  }
+
+  .privacy-card h1 {
+    color: white;
+    font-size: clamp(28px, 4vw, 38px);
+    font-weight: 900;
+    margin-bottom: 15px;
+  }
+
+  .privacy-subtitle {
+    color: #aaaaaa;
+    font-size: 15px;
+    line-height: 1.8;
+    margin-bottom: 35px;
+  }
+
+  .privacy-card section {
+    margin-top: 30px;
+    padding-top: 23px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .privacy-card h2 {
+    color: #ed2939;
+    font-size: 19px;
+    font-weight: 800;
+    margin-bottom: 14px;
+  }
+
+  .privacy-card section p,
+  .privacy-card li {
+    color: #c2c2c2;
+    font-size: 14px;
+    line-height: 1.9;
+  }
+
+  .privacy-card ul {
+    padding-left: 22px;
+  }
+
+  .privacy-card li::marker {
+    color: #ed2939;
+  }
+
+  .privacy-date {
+    margin-top: 35px;
+    color: #888888;
+    font-size: 12px;
+  }
+
+  /* RODAPÉ */
+
+  .privacy-footer {
+    padding: 24px;
+    background: #050505;
+    border-top: 1px solid rgba(200, 16, 32, 0.35);
+    text-align: center;
+  }
+
+  .privacy-footer p {
+    color: #888888;
+    font-size: 12px;
+  }
+
+  /* RESPONSIVIDADE */
+
+  @media (max-width: 600px) {
     .privacy-header {
-        padding: 18px;
-        gap: 15px;
+      padding: 18px 15px;
+      gap: 15px;
     }
 
     .privacy-logo {
-        font-size: 19px;
-    }
-
-    .btn-voltar {
-        font-size: 12px;
-        padding: 8px 10px;
+      font-size: 22px;
     }
 
     .privacy-container {
-        margin: 25px auto;
-        padding: 0 12px;
+      margin: 25px auto;
     }
 
     .privacy-card {
-        padding: 22px 18px;
-    }
-
-    .privacy-card h1 {
-        font-size: 26px;
+      padding: 22px 17px;
     }
 
     .privacy-card h2 {
-        font-size: 18px;
+      font-size: 17px;
     }
+  }
 }
