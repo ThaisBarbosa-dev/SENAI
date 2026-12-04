@@ -1,0 +1,17 @@
+Com o carrinho e os kits, a lista de regras da Loja Rocker ficará assim:
+Código	Regra
+RN01	Somente clientes autenticados podem finalizar compras.
+RN02	Um carrinho ativo por cliente.
+RN03	Quantidade de produtos deve ser maior que zero.
+RN04	O carrinho não reserva estoque.
+RN05	O estoque é validado novamente na finalização.
+RN06	O preço não pode ser negativo.
+RN07	O estoque não pode ficar negativo.
+RN08	Kits só podem ser vendidos se todos os componentes estiverem disponíveis.
+RN09	A baixa do estoque acontece na confirmação da venda.
+RN10	O kit não pode conter ele próprio como componente, nem formar ciclos entre kits.
+RN11	A composição do kit utilizado na venda deve ser preservada para consulta posterior.
+RN12	Alterações de preço ou composição não podem modificar vendas já realizadas.
+RN13	Dinheiro é permitido somente para retirada na loja.
+RN14	O frete deve ser calculado conforme endereço e características dos produtos.
+RN15	Uma venda não pode ser confirmada duas vezes.

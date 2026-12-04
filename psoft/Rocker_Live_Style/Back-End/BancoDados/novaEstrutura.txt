@@ -1,0 +1,121 @@
+LojaRocker/
+│
+├── Back-End/
+│   │
+│   └── BancoDados/
+│       │
+│       ├── 01_Modelagem/
+│       │   ├── DER/
+│       │   ├── MER/
+│       │   └── Documentacao_Modelagem/
+│       │
+│       ├── 02_DDL_Estrutura/
+│       │   ├── 00_criar_banco.sql
+│       │   │
+│       │   ├── 01_tabelas_base/
+│       │   │   ├── categorias.sql
+│       │   │   ├── estilos_moda.sql
+│       │   │   ├── clientes.sql
+│       │   │   └── logistica.sql
+│       │   │
+│       │   ├── 02_produtos/
+│       │   │   ├── produtos.sql
+│       │   │   ├── detalhes_roupas.sql
+│       │   │   └── detalhes_instrumentos.sql
+│       │   │
+│       │   └── 03_compras/
+│       │       ├── carrinho.sql
+│       │       ├── vendas.sql
+│       │       ├── itens_venda.sql
+│       │       └── pagamentos.sql
+│       │
+│       ├── 03_DML_Dados/
+│       │   ├── 01_cadastros/
+│       │   │   ├── inserir_categorias.sql
+│       │   │   ├── inserir_estilos.sql
+│       │   │   ├── inserir_clientes.sql
+│       │   │   └── inserir_logistica.sql
+│       │   │
+│       │   ├── 02_produtos/
+│       │   │   ├── inserir_produtos.sql
+│       │   │   ├── inserir_roupas.sql
+│       │   │   └── inserir_instrumentos.sql
+│       │   │
+│       │   └── 03_operacoes/
+│       │       ├── inserir_vendas.sql
+│       │       ├── inserir_carrinho.sql
+│       │       ├── atualizar_dados.sql
+│       │       └── excluir_dados.sql
+│       │
+│       ├── 04_DQL_Consultas/
+│       │   ├── produtos/
+│       │   │   └── consulta_produtos_completos.sql
+│       │   ├── clientes/
+│       │   ├── vendas/
+│       │   ├── estoque/
+│       │   └── financeiro/
+│       │
+│       ├── 05_Scripts_Administrativos/
+│       │   ├── verificacao_banco.sql
+│       │   ├── verificacao_tabelas.sql
+│       │   └── manutencao.sql
+│       │
+│       ├── 06_Versoes_Anteriores/
+│       │   ├── lojaRocker/
+│       │   ├── db_loja/
+│       │   ├── instrumentos_kits/
+│       │   └── outros_modelos/
+│       │
+│       ├── 07_Documentacao/
+│       │   ├── README.md
+│       │   ├── dicionario_dados.md
+│       │   ├── relacionamentos.md
+│       │   └── ordem_execucao.md
+│       │
+│       └── 08_PDFs/
+│           ├── modelagem/
+│           ├── diagramas/
+│           └── documentacao/
+│
+└── README.md
+
+
+
+Regras importantes para o projeto
+- DDL: responsável por criar e modificar tabelas e bancos.
+- DML: responsável por inserir, atualizar e excluir registros.
+- DQL: responsável pelas consultas com SELECT.
+- Modelagem: guarda DER, MER e documentação dos relacionamentos.
+- Versões anteriores: preserva códigos antigos, testes e estruturas alternativas.
+- Scripts administrativos: reúne comandos de manutenção e verificação.
+
+02_DDL_Estrutura/
+├── 06_migracao_entrega.sql
+├── 07_pagamentos.sql
+├── 08_estoque.sql
+└── 09_reembolsos.sql
+
+03_DML_Dados/
+└── 04_logistica.sql
+
+04_DQL_Consultas/
+├── pagamentos/
+│   └── consultar_pagamentos.sql
+├── estoque/
+│   └── consultar_estoque.sql
+└── vendas/
+    └── acompanhar_pedidos.sql
+
+05_Scripts_Administrativos/
+├── confirmar_venda.sql
+└── cancelar_venda.sql
+
+
+Funcionalidade	Responsabilidade
+carrinhoController	Adicionar, alterar e remover produtos
+carrinhoService	Calcular subtotais e validar itens
+kitService	Consultar composição e disponibilidade
+vendaService	Finalizar a compra e confirmar venda
+estoqueService	Controlar entradas e saídas
+pagamentoService	Integrar o provedor de pagamento
+freteService	Consultar cotação das transportadoras
