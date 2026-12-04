@@ -1,0 +1,11 @@
+2. Para que serve cada pasta?
+Pasta	Responsabilidade
+config	Configurações do servidor e banco de dados
+controllers	Recebe as requisições e controla as respostas
+dashboards	Informações e dados dos painéis
+middlewares	Autenticação, permissões e validações intermediárias
+models	Estrutura e comunicação com os dados do banco
+routes	Define os endereços das APIs
+services	Regras de negócio e processamento
+utils	Funções auxiliares reutilizáveis
+uploads	Arquivos enviados ao sistema

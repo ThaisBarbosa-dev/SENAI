@@ -4,7 +4,7 @@ const express = require('express');
 
 const cors = require('cors');
 
-const produtoRota = require("./Servidor/src/routes/produtosRoutes")
+const produtoRota = require("./src/routes/produtosRoutes")
 
 const app = express();
 
