@@ -1,712 +1,789 @@
-
 (() => {
-  'use strict';
+  "use strict";
 
-  const API = (window.ROCKLIFE_API_URL || 'http://localhost:3000/api').replace(/\/$/, '');
+  const API = (window.ROCKLIFE_API_URL || "http://localhost:3000/api").replace(
+    /\/$/,
+    "",
+  );
 
   const STORAGE = {
-    token: 'rocklife_token',
-    cart: 'rocklife_carrinho_local',
-    checkout: 'rocklife_checkout'
+    token: "rocklife_token",
+    cart: "rocklife_carrinho_local",
+    checkout: "rocklife_checkout",
   };
 
-  const money = new Intl.NumberFormat('pt-BR', {
-    style: 'currency',
-    currency: 'BRL'
+  const money = new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: "BRL",
   });
 
-  document.addEventListener('DOMContentLoaded', init);
+  document.addEventListener("DOMContentLoaded", iniciarCarrinho);
 
-  async function init() {
-    const list = document.getElementById('listaCarrinho');
-    const empty = document.getElementById('carrinhoVazio');
-    const notice = document.getElementById('avisoCarrinho');
-    const couponNotice = document.getElementById('avisoCupom');
-    const deliveryNotice = document.getElementById('avisoEntrega');
+  async function iniciarCarrinho() {
+    const lista = document.getElementById("listaCarrinho");
+    const vazio = document.getElementById("carrinhoVazio");
+    const aviso = document.getElementById("avisoCarrinho");
+    const avisoCupom = document.getElementById("avisoCupom");
+    const avisoEntrega = document.getElementById("avisoEntrega");
+    const campoCupom = document.getElementById("coupon");
+    const botaoCupom = document.getElementById("btnAplicarCupom");
+    const campoCep = document.getElementById("cep");
+    const botaoCep = document.getElementById("btnConsultarFrete");
+    const botaoRevisar = document.getElementById("btnRevisarPedido");
+    const formularioPagamento = document.getElementById("formPagamento");
 
-    const couponInput = document.getElementById('coupon');
-    const couponButton = document.getElementById('btnAplicarCupom');
-    const cepInput = document.getElementById('cep');
-    const saveCepButton = document.getElementById('btnConsultarFrete');
-    const continueButton = document.getElementById('btnRevisarPedido');
-
-    if (!list || !continueButton) {
-      console.error('RockLife: elementos principais do carrinho não foram encontrados.');
+    if (!lista || !botaoRevisar) {
+      console.error("Não encontrei os elementos do carrinho.");
       return;
     }
 
-    let items = readJSON(STORAGE.cart, []);
-    let checkout = readJSON(STORAGE.checkout, {});
-    let couponCode = String(checkout.codigoCupom || '').toUpperCase();
-    let serverReady = false;
-    let currentSummary = null;
+    let itens = lerJSON(STORAGE.cart, []);
+    if (!Array.isArray(itens)) itens = [];
 
-    if (couponInput && couponCode) couponInput.value = couponCode;
-    if (cepInput && checkout.cep) cepInput.value = checkout.cep;
+    let checkout = lerJSON(STORAGE.checkout, {});
+    let codigoCupom = String(checkout.codigoCupom || "")
+      .trim()
+      .toUpperCase();
+    let prontoNoServidor = false;
+    let resumoAtual = null;
+    let produtosBanco = [];
 
-    function readJSON(key, fallback) {
+    if (campoCupom) campoCupom.value = codigoCupom;
+    if (campoCep && checkout.cep) campoCep.value = formatarCep(checkout.cep);
+
+    function lerJSON(chave, padrao) {
       try {
-        const value = JSON.parse(localStorage.getItem(key) || 'null');
-        return value == null ? fallback : value;
+        const valor = JSON.parse(localStorage.getItem(chave) || "null");
+        return valor == null ? padrao : valor;
       } catch {
-        return fallback;
+        return padrao;
       }
     }
 
-    function writeJSON(key, value) {
-      localStorage.setItem(key, JSON.stringify(value));
+    function salvarJSON(chave, valor) {
+      localStorage.setItem(chave, JSON.stringify(valor));
     }
 
-    function setMessage(element, message, error = false) {
-      if (!element) return;
+    function mostrarMensagem(elemento, mensagem, erro = false) {
+      if (!elemento) return;
 
-      element.textContent = message;
-      element.classList.toggle('feedback-erro', error);
-      element.classList.toggle('feedback-sucesso', !error);
+      elemento.textContent = mensagem;
+      elemento.classList.toggle("feedback-erro", erro);
+      elemento.classList.toggle("feedback-sucesso", !erro);
     }
 
-    function escapeHTML(value) {
-      return String(value ?? '').replace(/[&<>"']/g, char => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-      })[char]);
+    function definirTexto(id, texto) {
+      const elemento = document.getElementById(id);
+      if (elemento) elemento.textContent = texto;
     }
 
-    function safeImage(value) {
-      if (!value) return '';
+    function escaparHTML(valor) {
+      return String(valor ?? "").replace(
+        /[&<>"']/g,
+        (caractere) =>
+          ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;",
+          })[caractere],
+      );
+    }
+
+    function imagemSegura(valor) {
+      if (!valor) return "";
 
       try {
-        const url = new URL(value, window.location.href);
+        const url = new URL(valor, window.location.href);
 
-        return ['http:', 'https:'].includes(url.protocol)
-          ? url.href
-          : '';
+        return ["http:", "https:"].includes(url.protocol) ? url.href : "";
       } catch {
-        return '';
+        return "";
       }
     }
 
-    async function api(path, options = {}) {
+    function normalizarNome(valor) {
+      return String(valor || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+    }
+
+    function limparCep(valor) {
+      return String(valor || "")
+        .replace(/\D/g, "")
+        .slice(0, 8);
+    }
+
+    function formatarCep(valor) {
+      const digitos = limparCep(valor);
+
+      return digitos.length > 5
+        ? `${digitos.slice(0, 5)}-${digitos.slice(5)}`
+        : digitos;
+    }
+
+    async function chamarAPI(caminho, opcoes = {}) {
       const token = localStorage.getItem(STORAGE.token);
 
-      const response = await fetch(`${API}${path}`, {
-        ...options,
-
+      const resposta = await fetch(`${API}${caminho}`, {
+        ...opcoes,
         headers: {
-          'Content-Type': 'application/json',
-
-          ...(token
-            ? { Authorization: `Bearer ${token}` }
+          ...(opcoes.body
+            ? {
+                "Content-Type": "application/json",
+              }
             : {}),
-
-          ...(options.headers || {})
-        }
+          ...(token
+            ? {
+                Authorization: `Bearer ${token}`,
+              }
+            : {}),
+          ...(opcoes.headers || {}),
+        },
       });
 
-      const data = await response.json().catch(() => ({}));
+      const dados = await resposta.json().catch(() => ({}));
 
-      if (!response.ok) {
-        const error = new Error(
-          data.mensagem || 'Não foi possível comunicar com o servidor.'
+      if (!resposta.ok) {
+        const erro = new Error(
+          dados.mensagem || "Erro ao comunicar com o servidor.",
         );
 
-        error.status = response.status;
-        throw error;
+        erro.status = resposta.status;
+        throw erro;
       }
 
-      return data;
+      return dados;
     }
 
-    function renderItems() {
-      list.replaceChildren();
+    function salvarCheckout(extra = {}) {
+      checkout = {
+        ...checkout,
+        ...extra,
+        codigoCupom,
+        cep: limparCep(campoCep?.value || checkout.cep || ""),
+      };
 
-      if (empty) empty.hidden = items.length > 0;
+      salvarJSON(STORAGE.checkout, checkout);
+    }
 
-      for (const item of items) {
-        const quantity = Math.max(
-          1,
-          Number(item.quantidade) || 1
+    function calcularResumoLocal() {
+      const subtotal = itens.reduce((total, item) => {
+        return (
+          total + (Number(item.preco) || 0) * (Number(item.quantidade) || 1)
         );
+      }, 0);
 
-        const price = Number(item.preco) || 0;
+      return {
+        subtotal,
+        desconto: 0,
+        totalSemFrete: subtotal,
+      };
+    }
 
-        const article = document.createElement('article');
+    function mostrarResumo(resumo) {
+      resumoAtual = resumo;
 
-        article.className = 'cart-item';
-        article.dataset.productId = String(item.id);
+      const subtotal = Number(resumo?.subtotal || 0);
+      const desconto = Number(resumo?.desconto || 0);
 
-        const image = safeImage(item.imagem);
+      const total = Number(resumo?.totalSemFrete ?? subtotal - desconto);
 
-        article.innerHTML = `
+      definirTexto("subtotalCarrinho", money.format(subtotal));
+      definirTexto("descontoCarrinho", `− ${money.format(desconto)}`);
+      definirTexto("freteCarrinho", "A combinar");
+      definirTexto("freteResumoCarrinho", "A combinar");
+      definirTexto("taxasCarrinho", "A informar");
+      definirTexto("totalCarrinho", money.format(total));
+    }
+
+    function renderizarItens() {
+      lista.replaceChildren();
+
+      if (vazio) {
+        vazio.hidden = itens.length > 0;
+      }
+
+      if (!itens.length) {
+        mostrarResumo({
+          subtotal: 0,
+          desconto: 0,
+          totalSemFrete: 0,
+        });
+
+        return;
+      }
+
+      for (const item of itens) {
+        const quantidade = Math.max(1, Number(item.quantidade) || 1);
+
+        const preco = Number(item.preco) || 0;
+
+        const artigo = document.createElement("article");
+
+        artigo.className = "cart-item";
+        artigo.dataset.productId = String(item.id);
+
+        const imagem = imagemSegura(item.imagem);
+
+        artigo.innerHTML = `
           <div class="product-thumb" aria-hidden="true">
-            ${image
-              ? `<img src="${escapeHTML(image)}" alt="" loading="lazy">`
-              : '🎸'}
+            ${
+              imagem
+                ? `<img src="${escaparHTML(imagem)}" alt="" loading="lazy">`
+                : "🎸"
+            }
           </div>
 
           <div class="product-info">
-
             <span class="product-category">
-              ${escapeHTML(item.categoria || 'PRODUTO ROCKLIFE')}
+              ${escaparHTML(item.categoria || "PRODUTO ROCKLIFE")}
             </span>
 
-            <h4>${escapeHTML(item.nome || 'Produto')}</h4>
+            <h4>${escaparHTML(item.nome || "Produto")}</h4>
 
-            <p>${escapeHTML(item.descricao || '')}</p>
+            <p>${escaparHTML(item.descricao || "")}</p>
 
             <div class="cart-item-actions">
 
-              <button type="button"
+              <button
+                type="button"
                 class="quantity-button"
                 data-action="decrease"
-                aria-label="Diminuir quantidade">−</button>
+              >−</button>
 
               <span class="quantity">
-                Quantidade: ${quantity}
+                Quantidade: ${quantidade}
               </span>
 
-              <button type="button"
+              <button
+                type="button"
                 class="quantity-button"
                 data-action="increase"
-                aria-label="Aumentar quantidade">+</button>
+              >+</button>
 
-              <button type="button"
+              <button
+                type="button"
                 class="remove-item"
-                data-action="remove">Remover</button>
+                data-action="remove"
+              >Remover</button>
 
             </div>
           </div>
 
           <div class="product-price">
             <span>Preço unitário</span>
-            <strong>${money.format(price)}</strong>
-            <small>Total: ${money.format(price * quantity)}</small>
+            <strong>${money.format(preco)}</strong>
+            <small>
+              Total: ${money.format(preco * quantidade)}
+            </small>
           </div>
         `;
 
-        article.addEventListener('click', async event => {
-          const button = event.target.closest('button[data-action]');
+        artigo.addEventListener("click", async (evento) => {
+          const botao = evento.target.closest("button[data-action]");
 
-          if (!button) return;
+          if (!botao) return;
 
-          const current = items.find(
-            row => String(row.id) === String(item.id)
+          const atual = itens.find(
+            (registro) => String(registro.id) === String(item.id),
           );
 
-          if (!current) return;
+          if (!atual) return;
 
-          if (button.dataset.action === 'remove') {
-            items = items.filter(
-              row => String(row.id) !== String(item.id)
-            );
+          botao.disabled = true;
 
-            writeJSON(STORAGE.cart, items);
-            renderItems();
-
-            if (serverReady) {
-              try {
-                await api(
-                  `/carrinho/${encodeURIComponent(item.id)}`,
-                  { method: 'DELETE' }
-                );
-              } catch (error) {
-                setMessage(notice, error.message, true);
+          try {
+            if (botao.dataset.action === "remove") {
+              if (prontoNoServidor) {
+                await chamarAPI(`/carrinho/${encodeURIComponent(atual.id)}`, {
+                  method: "DELETE",
+                });
               }
-            }
 
-            await refreshSummary(false);
-            return;
-          }
-
-          const step =
-            button.dataset.action === 'increase' ? 1 : -1;
-
-          current.quantidade = Math.max(
-            1,
-            Math.min(99, (Number(current.quantidade) || 1) + step)
-          );
-
-          writeJSON(STORAGE.cart, items);
-          renderItems();
-
-          if (serverReady) {
-            try {
-              await api(
-                `/carrinho/${encodeURIComponent(item.id)}`,
-                {
-                  method: 'PUT',
-                  body: JSON.stringify({
-                    quantidade: current.quantidade
-                  })
-                }
+              itens = itens.filter(
+                (registro) => String(registro.id) !== String(atual.id),
               );
+            } else {
+              const passo = botao.dataset.action === "increase" ? 1 : -1;
 
-              await refreshSummary(false);
-
-            } catch (error) {
-              current.quantidade = Math.max(
+              const novaQuantidade = Math.max(
                 1,
-                current.quantidade - step
+                Math.min(99, (Number(atual.quantidade) || 1) + passo),
               );
 
-              writeJSON(STORAGE.cart, items);
-              renderItems();
+              if (prontoNoServidor) {
+                await chamarAPI(`/carrinho/${encodeURIComponent(atual.id)}`, {
+                  method: "PUT",
+                  body: JSON.stringify({
+                    quantidade: novaQuantidade,
+                  }),
+                });
+              }
 
-              setMessage(notice, error.message, true);
+              atual.quantidade = novaQuantidade;
             }
+
+            salvarJSON(STORAGE.cart, itens);
+            renderizarItens();
+
+            if (prontoNoServidor) {
+              await atualizarResumo(false);
+            } else {
+              mostrarResumo(calcularResumoLocal());
+            }
+          } catch (erro) {
+            mostrarMensagem(aviso, erro.message, true);
+          } finally {
+            botao.disabled = false;
           }
         });
 
-        list.appendChild(article);
+        lista.appendChild(artigo);
       }
     }
 
-    function renderSummary(summary) {
-      currentSummary = summary;
+    async function carregarProdutosBanco() {
+      const dados = await chamarAPI("/produtos");
 
-      const subtotal = Number(summary?.subtotal || 0);
-      const discount = Number(summary?.desconto || 0);
+      if (!Array.isArray(dados)) {
+        throw new Error("A API de produtos não retornou uma lista válida.");
+      }
 
-      const total = Number(
-        summary?.totalSemFrete ?? subtotal - discount
-      );
+      produtosBanco = dados;
 
-      setText('subtotalCarrinho', money.format(subtotal));
-      setText('descontoCarrinho', `− ${money.format(discount)}`);
-
-      setText('freteCarrinho', 'A combinar');
-      setText('freteResumoCarrinho', 'A combinar');
-      setText('taxasCarrinho', 'A informar');
-
-      setText('totalCarrinho', money.format(total));
+      return dados;
     }
 
-    function setText(id, value) {
-      const element = document.getElementById(id);
+    function localizarProdutoBanco(item) {
+      const id = Number(item.id);
 
-      if (element) element.textContent = value;
+      let produto =
+        Number.isInteger(id) && id > 0
+          ? produtosBanco.find(
+              (registro) => Number(registro.id_produto || registro.id) === id,
+            )
+          : null;
+
+      if (!produto && item.nome) {
+        const nome = normalizarNome(item.nome);
+
+        produto = produtosBanco.find(
+          (registro) =>
+            normalizarNome(registro.nome_produto || registro.nome) === nome,
+        );
+      }
+
+      return produto;
     }
 
-    async function syncWithServer() {
+    async function sincronizarComServidor() {
       const token = localStorage.getItem(STORAGE.token);
 
       if (!token) {
-        renderItems();
+        renderizarItens();
+        mostrarResumo(calcularResumoLocal());
 
-        const subtotal = items.reduce(
-          (sum, item) =>
-            sum +
-            (Number(item.preco) || 0) *
-            (Number(item.quantidade) || 1),
-          0
-        );
-
-        renderSummary({
-          subtotal,
-          desconto: 0,
-          totalSemFrete: subtotal
-        });
-
-        setMessage(
-          notice,
-          'Entre na sua conta para sincronizar e concluir seu pedido.',
-          true
+        mostrarMensagem(
+          aviso,
+          "Entre na sua conta para sincronizar seu carrinho e continuar a compra.",
+          true,
         );
 
         return;
       }
 
       try {
-        // Sincroniza os produtos locais com o banco.
-        // O servidor consulta os preços verdadeiros no MySQL.
-        for (const item of items) {
-          await api(
-            `/carrinho/${encodeURIComponent(item.id)}`,
-            {
-              method: 'PUT',
-              body: JSON.stringify({
-                quantidade: Number(item.quantidade) || 1
-              })
-            }
-          );
+        await carregarProdutosBanco();
+
+        for (const item of itens) {
+          const produtoBanco = localizarProdutoBanco(item);
+
+          if (!produtoBanco) {
+            throw new Error(
+              `O produto "${item.nome || item.id}" não foi encontrado na tabela produtos. Confira o nome cadastrado no MySQL.`,
+            );
+          }
+
+          const idProduto = Number(produtoBanco.id_produto || produtoBanco.id);
+
+          const quantidade = Math.max(1, Number(item.quantidade) || 1);
+
+          await chamarAPI(`/carrinho/${idProduto}`, {
+            method: "PUT",
+            body: JSON.stringify({ quantidade }),
+          });
         }
 
-        const fromDatabase = await api('/carrinho');
+        const dadosBanco = await chamarAPI("/carrinho");
 
-        const localById = new Map(
-          items.map(item => [String(item.id), item])
+        if (!Array.isArray(dadosBanco)) {
+          throw new Error("A API do carrinho não retornou uma lista válida.");
+        }
+
+        const mapaLocal = new Map(itens.map((item) => [String(item.id), item]));
+
+        const mapaNomeLocal = new Map(
+          itens.map((item) => [normalizarNome(item.nome), item]),
         );
 
-        items = fromDatabase.map(item => ({
-          ...item,
-          id: String(item.id),
+        itens = dadosBanco.map((itemBanco) => {
+          const local =
+            mapaLocal.get(String(itemBanco.id)) ||
+            mapaNomeLocal.get(normalizarNome(itemBanco.nome)) ||
+            {};
 
-          imagem:
-            localById.get(String(item.id))?.imagem || '',
+          return {
+            id: String(itemBanco.id),
+            nome: itemBanco.nome,
+            preco: Number(itemBanco.preco),
+            quantidade: Number(itemBanco.quantidade),
+            categoria: itemBanco.categoria || local.categoria || "Produto",
+            imagem: local.imagem || "",
+            descricao: local.descricao || "",
+          };
+        });
 
-          descricao:
-            localById.get(String(item.id))?.descricao || ''
-        }));
+        salvarJSON(STORAGE.cart, itens);
 
-        writeJSON(STORAGE.cart, items);
+        prontoNoServidor = true;
 
-        serverReady = true;
+        renderizarItens();
 
-        renderItems();
-
-        try {
-          await refreshSummary(false);
-
-        } catch (summaryError) {
-          couponCode = '';
-
-          saveCheckout({ codigoCupom: '' });
-
-          if (couponInput) couponInput.value = '';
-
-          const subtotal = items.reduce(
-            (sum, item) =>
-              sum +
-              (Number(item.preco) || 0) *
-              (Number(item.quantidade) || 1),
-            0
-          );
-
-          renderSummary({
-            subtotal,
+        if (!itens.length) {
+          mostrarResumo({
+            subtotal: 0,
             desconto: 0,
-            totalSemFrete: subtotal
+            totalSemFrete: 0,
           });
 
-          setMessage(
-            couponNotice,
-            summaryError.message,
-            true
+          mostrarMensagem(
+            aviso,
+            "Seu carrinho está vazio. Adicione produtos na loja.",
           );
+
+          return;
         }
 
-        setMessage(
-          notice,
-          'Produtos sincronizados com o banco de dados.'
-        );
+        try {
+          await atualizarResumo(false);
+        } catch (erroResumo) {
+          if (codigoCupom) {
+            codigoCupom = "";
 
-      } catch (error) {
-        renderItems();
+            salvarCheckout({ codigoCupom: "" });
 
-        setMessage(
-          notice,
-          `${error.message} Confira o cadastro dos produtos e a conexão com o MySQL.`,
-          true
+            if (campoCupom) {
+              campoCupom.value = "";
+            }
+
+            await atualizarResumo(false);
+
+            mostrarMensagem(avisoCupom, erroResumo.message, true);
+          } else {
+            throw erroResumo;
+          }
+        }
+
+        mostrarMensagem(aviso, "Carrinho sincronizado com o banco de dados.");
+      } catch (erro) {
+        prontoNoServidor = false;
+
+        renderizarItens();
+        mostrarResumo(calcularResumoLocal());
+
+        mostrarMensagem(
+          aviso,
+          `${erro.message} Confira se o servidor e o MySQL estão funcionando.`,
+          true,
         );
       }
     }
 
-    async function refreshSummary(showSuccess) {
-      if (!serverReady || items.length === 0) {
-        const subtotal = items.reduce(
-          (sum, item) =>
-            sum +
-            (Number(item.preco) || 0) *
-            (Number(item.quantidade) || 1),
-          0
-        );
+    async function atualizarResumo(mostrarSucesso) {
+      if (!prontoNoServidor) return null;
 
-        renderSummary({
-          subtotal,
-          desconto: 0,
-          totalSemFrete: subtotal
-        });
-
-        if (items.length === 0) {
-          couponCode = '';
-
-          saveCheckout({ codigoCupom: '' });
-
-          if (couponInput) couponInput.value = '';
-        }
-
-        return null;
-      }
-
-      const data = await api('/pedidos/resumo', {
-        method: 'POST',
+      const dados = await chamarAPI("/pedidos/resumo", {
+        method: "POST",
 
         body: JSON.stringify({
-          codigoCupom: couponCode,
-          cep: normalizeCep(
-            cepInput?.value || checkout.cep || ''
-          )
-        })
+          codigoCupom,
+          cep: limparCep(campoCep?.value || checkout.cep || ""),
+        }),
       });
 
-      renderSummary(data.resumo);
+      mostrarResumo(dados.resumo);
 
-      if (showSuccess && couponCode) {
-        setMessage(
-          couponNotice,
-          `Cupom ${couponCode} aplicado: desconto de ${money.format(data.resumo.desconto)}.`
+      if (mostrarSucesso && codigoCupom) {
+        mostrarMensagem(
+          avisoCupom,
+          `Cupom ${codigoCupom} aplicado. Desconto: ${money.format(dados.resumo.desconto)}.`,
         );
       }
 
-      return data.resumo;
+      return dados.resumo;
     }
 
-    function normalizeCep(value) {
-      return String(value || '')
-        .replace(/\D/g, '')
-        .slice(0, 8);
-    }
+    campoCep?.addEventListener("input", () => {
+      campoCep.value = formatarCep(campoCep.value);
+    });
 
-    function saveCheckout(extra = {}) {
-      checkout = {
-        ...checkout,
-        ...extra,
+    botaoCep?.addEventListener("click", async () => {
+      const cep = limparCep(campoCep?.value || "");
 
-        codigoCupom: couponCode,
+      if (cep.length !== 8) {
+        mostrarMensagem(avisoEntrega, "Digite um CEP com 8 números.", true);
 
-        cep: normalizeCep(
-          cepInput?.value || checkout.cep || ''
-        )
-      };
+        campoCep?.focus();
 
-      writeJSON(STORAGE.checkout, checkout);
-    }
+        return;
+      }
 
-    // Formata o CEP.
-    if (cepInput) {
-      cepInput.addEventListener('input', () => {
-        const digits = normalizeCep(cepInput.value);
+      salvarCheckout({ cep });
 
-        cepInput.value = digits.length > 5
-          ? `${digits.slice(0, 5)}-${digits.slice(5)}`
-          : digits;
-      });
-    }
-
-    // Botão de envio das informações para pagamento.
-    saveCepButton?.addEventListener(
-      'click',
-      continuarParaPagamento
-    );
-
-    // Aplicação do cupom.
-    couponButton?.addEventListener('click', async () => {
-      if (!localStorage.getItem(STORAGE.token)) {
-        setMessage(
-          couponNotice,
-          'Entre na sua conta para validar um cupom.',
-          true
+      if (!prontoNoServidor) {
+        mostrarMensagem(
+          avisoEntrega,
+          "CEP salvo. Entre na conta e sincronize o carrinho para atualizar o resumo.",
+          true,
         );
 
         return;
       }
 
-      if (!serverReady) {
-        setMessage(
-          couponNotice,
-          'O carrinho ainda não foi sincronizado com o servidor.',
-          true
-        );
-
-        return;
-      }
-
-      const requestedCode = String(
-        couponInput?.value || ''
-      ).trim().toUpperCase();
-
-      couponButton.disabled = true;
-
-      const original = couponButton.textContent;
-      couponButton.textContent = 'Validando...';
+      botaoCep.disabled = true;
 
       try {
-        couponCode = requestedCode;
+        await atualizarResumo(false);
 
-        saveCheckout({ codigoCupom: couponCode });
-
-        if (!couponCode) {
-          setMessage(couponNotice, 'Cupom removido.');
-        }
-
-        await refreshSummary(Boolean(couponCode));
-
-        if (couponCode && currentSummary) {
-          setMessage(
-            couponNotice,
-            `Cupom ${couponCode} aplicado. Você economiza ${money.format(currentSummary.desconto)}.`
-          );
-        }
-
-      } catch (error) {
-        couponCode = '';
-
-        saveCheckout({ codigoCupom: '' });
-
-        if (couponInput) {
-          couponInput.value = requestedCode;
-        }
-
-        await refreshSummary(false).catch(() => {});
-
-        setMessage(couponNotice, error.message, true);
-
+        mostrarMensagem(
+          avisoEntrega,
+          "CEP salvo no resumo do pedido. O valor do frete ainda será calculado separadamente.",
+        );
+      } catch (erro) {
+        mostrarMensagem(avisoEntrega, erro.message, true);
       } finally {
-        couponButton.disabled = false;
-        couponButton.textContent = original;
+        botaoCep.disabled = false;
       }
     });
 
-    async function continuarParaPagamento(event) {
-      event.preventDefault();
+    botaoCupom?.addEventListener("click", async () => {
+      if (!localStorage.getItem(STORAGE.token)) {
+        mostrarMensagem(
+          avisoCupom,
+          "Entre na sua conta para validar o cupom.",
+          true,
+        );
 
-      if (!items.length) {
-        setMessage(
-          notice,
-          'Adicione pelo menos um produto antes de continuar.',
-          true
+        return;
+      }
+
+      if (!prontoNoServidor) {
+        mostrarMensagem(
+          avisoCupom,
+          "Sincronize o carrinho antes de aplicar o cupom.",
+          true,
+        );
+
+        return;
+      }
+
+      const codigoSolicitado = String(campoCupom?.value || "")
+        .trim()
+        .toUpperCase();
+
+      botaoCupom.disabled = true;
+
+      const textoOriginal = botaoCupom.textContent;
+      botaoCupom.textContent = "Validando...";
+
+      const codigoAnterior = codigoCupom;
+      codigoCupom = codigoSolicitado;
+
+      try {
+        salvarCheckout({ codigoCupom });
+
+        await atualizarResumo(Boolean(codigoCupom));
+
+        if (!codigoCupom) {
+          mostrarMensagem(avisoCupom, "Cupom removido.");
+        } else {
+          mostrarMensagem(
+            avisoCupom,
+            `Cupom ${codigoCupom} aplicado com sucesso.`,
+          );
+        }
+      } catch (erro) {
+        codigoCupom = codigoAnterior;
+
+        salvarCheckout({ codigoCupom });
+
+        if (campoCupom) {
+          campoCupom.value = codigoSolicitado;
+        }
+
+        mostrarMensagem(avisoCupom, erro.message, true);
+      } finally {
+        botaoCupom.disabled = false;
+        botaoCupom.textContent = textoOriginal;
+      }
+    });
+
+    async function revisarPedido(evento) {
+      evento?.preventDefault();
+
+      if (botaoRevisar.disabled) return;
+
+      if (!itens.length) {
+        mostrarMensagem(
+          aviso,
+          "Seu carrinho está vazio. Adicione produtos antes de continuar.",
+          true,
         );
 
         return;
       }
 
       if (!localStorage.getItem(STORAGE.token)) {
-        setMessage(
-          notice,
-          'Entre na sua conta antes de finalizar o pedido.',
-          true
+        mostrarMensagem(
+          aviso,
+          "Entre na sua conta para continuar a compra.",
+          true,
         );
 
-        window.setTimeout(() => {
-          window.location.href =
-            '../cadastro_cliente/cadastro.html';
-        }, 900);
+        sessionStorage.setItem("rocklife_voltar_carrinho", "1");
+
+        window.location.href =
+          "../cadastro_cliente/cadastro.html?retorno=carrinho";
 
         return;
       }
 
-      if (!serverReady) {
-        setMessage(
-          notice,
-          'Não foi possível sincronizar seu carrinho. Verifique o servidor e o MySQL.',
-          true
+      if (!prontoNoServidor) {
+        mostrarMensagem(
+          aviso,
+          "O carrinho ainda não foi sincronizado. Confira a conexão com o servidor e o MySQL.",
+          true,
         );
 
         return;
       }
 
-      const cep = normalizeCep(cepInput?.value || '');
+      const cep = limparCep(campoCep?.value || "");
 
       if (cep.length !== 8) {
-        setMessage(
-          deliveryNotice,
-          'Informe um CEP com 8 números antes de enviar o pedido para pagamento.',
-          true
+        mostrarMensagem(
+          avisoEntrega,
+          "Informe um CEP com 8 números antes de revisar o pedido.",
+          true,
         );
 
-        cepInput?.focus();
+        campoCep?.focus();
+
         return;
       }
 
-      const payment = document.querySelector(
-        'input[name="formaPagamento"]:checked'
+      const formaPagamento = document.querySelector(
+        'input[name="formaPagamento"]:checked',
       );
 
-      if (!payment) {
-        setMessage(
-          notice,
-          'Selecione Pix, cartão de crédito ou cartão de débito.',
-          true
+      if (!formaPagamento) {
+        mostrarMensagem(
+          aviso,
+          "Selecione Pix, cartão de crédito ou cartão de débito.",
+          true,
         );
 
-        document.getElementById('forma-pagamento')
-          ?.scrollIntoView({
-            behavior: 'smooth',
-            block: 'center'
-          });
-
-        return;
-      }
-
-      const installments = document.querySelector(
-        'input[name="parcelas"]:checked'
-      );
-
-      if (
-        payment.value === 'cartao-credito' &&
-        !installments
-      ) {
-        setMessage(
-          notice,
-          'Escolha a quantidade de parcelas do cartão de crédito.',
-          true
-        );
-
-        document.querySelector('.credit-card-content')
-          ?.scrollIntoView({
-            behavior: 'smooth',
-            block: 'center'
-          });
-
-        return;
-      }
-
-      try {
-        // O servidor recalcula os valores antes de avançar.
-        const resumo = await refreshSummary(false);
-
-        saveCheckout({
-          cep,
-          codigoCupom: couponCode,
-
-          formaPagamento: payment.value,
-
-          parcelas:
-            payment.value === 'cartao-credito'
-              ? Number(installments.value)
-              : 1,
-
-          totalSemFrete: Number(
-            resumo?.totalSemFrete || 0
-          )
+        document.getElementById("forma-pagamento")?.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
         });
 
-        const url = new URL(
-          '../pagamento/pagamento.html',
-          window.location.href
+        return;
+      }
+
+      const parcelasSelecionadas = document.querySelector(
+        'input[name="parcelas"]:checked',
+      );
+
+      const parcelas =
+        formaPagamento.value === "cartao-credito"
+          ? Number(parcelasSelecionadas?.value || 0)
+          : 1;
+
+      if (
+        formaPagamento.value === "cartao-credito" &&
+        ![1, 2, 3, 6, 12].includes(parcelas)
+      ) {
+        mostrarMensagem(
+          aviso,
+          "Escolha a quantidade de parcelas do cartão de crédito.",
+          true,
         );
 
-        url.searchParams.set(
-          'formaPagamento',
-          payment.value
+        document.querySelector(".credit-card-content")?.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+        });
+
+        return;
+      }
+
+      botaoRevisar.disabled = true;
+
+      const textoOriginal = botaoRevisar.textContent;
+
+      botaoRevisar.textContent = "Preparando pedido...";
+
+      try {
+        const resumo = await atualizarResumo(false);
+
+        if (!resumo || !Array.isArray(resumo.itens) || !resumo.itens.length) {
+          throw new Error("Não foi possível montar o resumo do pedido.");
+        }
+
+        salvarCheckout({
+          cep,
+          codigoCupom,
+          formaPagamento: formaPagamento.value,
+          parcelas,
+          subtotal: Number(resumo.subtotal || 0),
+          desconto: Number(resumo.desconto || 0),
+          totalSemFrete: Number(resumo.totalSemFrete || 0),
+        });
+
+        const destino = new URL(
+          "../pagamento/pagamento.html",
+          window.location.href,
         );
 
-        url.searchParams.set(
-          'parcelas',
-          String(
-            payment.value === 'cartao-credito'
-              ? installments.value
-              : 1
-          )
-        );
+        destino.searchParams.set("formaPagamento", formaPagamento.value);
 
-        window.location.href = url.toString();
+        destino.searchParams.set("parcelas", String(parcelas));
 
-      } catch (error) {
-        setMessage(notice, error.message, true);
+        window.location.href = destino.toString();
+      } catch (erro) {
+        mostrarMensagem(aviso, erro.message, true);
+
+        botaoRevisar.disabled = false;
+        botaoRevisar.textContent = textoOriginal;
       }
     }
 
-    continueButton.addEventListener(
-      'click',
-      continuarParaPagamento
+    botaoRevisar.addEventListener("click", revisarPedido);
+
+    formularioPagamento?.addEventListener("submit", (evento) =>
+      evento.preventDefault(),
     );
 
-    renderItems();
+    renderizarItens();
 
-    await syncWithServer();
+    mostrarResumo(calcularResumoLocal());
+
+    await sincronizarComServidor();
   }
 })();
