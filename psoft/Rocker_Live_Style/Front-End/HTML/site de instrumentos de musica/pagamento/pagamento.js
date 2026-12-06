@@ -1,811 +1,413 @@
-
 (() => {
-  'use strict';
+  "use strict";
 
-  const API = (window.ROCKLIFE_API_URL || 'http://localhost:3000/api').replace(/\/$/, '');
+  const API = (window.ROCKLIFE_API_URL || "http://localhost:3000/api").replace(
+    /\/$/,
+    "",
+  );
 
   const STORAGE = {
-    token: 'rocklife_token',
-    cart: 'rocklife_carrinho_local',
-    checkout: 'rocklife_checkout'
+    token: "rocklife_token",
+    carrinho: "rocklife_carrinho_local",
+    checkout: "rocklife_checkout",
   };
 
-  const money = new Intl.NumberFormat('pt-BR', {
-    style: 'currency',
-    currency: 'BRL'
+  const moeda = new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: "BRL",
   });
 
-  const methods = {
+  const formas = {
     pix: {
-      panel: 'detalhesPix',
-      title: 'Pix',
-      icon: '💠',
-      description: 'Pagamento à vista via Pix.',
-      detail: 'A aprovação dependerá do provedor de pagamento.'
+      titulo: "Pix",
+      icone: "💠",
+      painel: "detalhesPix",
+      descricao: "Pagamento à vista via Pix.",
     },
 
-    'cartao-credito': {
-      panel: 'detalhesCredito',
-      title: 'Cartão de crédito',
-      icon: '💳',
-      description: 'Pagamento com cartão de crédito.',
-      detail: 'Parcelamento selecionado.'
+    "cartao-credito": {
+      titulo: "Cartão de crédito",
+      icone: "💳",
+      painel: "detalhesCredito",
+      descricao: "Pagamento com cartão de crédito.",
     },
 
-    'cartao-debito': {
-      panel: 'detalhesDebito',
-      title: 'Cartão de débito',
-      icon: '💳',
-      description: 'Pagamento à vista no cartão de débito.',
-      detail: 'Débito em conta, mediante provedor.'
-    }
+    "cartao-debito": {
+      titulo: "Cartão de débito",
+      icone: "💳",
+      painel: "detalhesDebito",
+      descricao: "Pagamento à vista no cartão de débito.",
+    },
   };
 
-  document.addEventListener('DOMContentLoaded', init);
+  document.addEventListener("DOMContentLoaded", iniciarPagamento);
 
-  async function init() {
-    const params = new URLSearchParams(window.location.search);
+  async function iniciarPagamento() {
+    const parametros = new URLSearchParams(window.location.search);
 
-    const checkout = readJSON(STORAGE.checkout, {});
+    const checkout = lerJSON(STORAGE.checkout, {});
 
-    const forma =
-      params.get('formaPagamento') ||
-      checkout.formaPagamento ||
-      '';
+    const formaPagamento =
+      parametros.get("formaPagamento") || checkout.formaPagamento || "";
 
     const parcelas = Number(
-      params.get('parcelas') ||
-      checkout.parcelas ||
-      1
+      parametros.get("parcelas") || checkout.parcelas || 1,
     );
 
-    const button = document.getElementById('btnEnviarPedido');
-    const notice = document.getElementById('avisoPagamento');
+    const botao = document.getElementById("btnEnviarPedido");
 
-    const method = methods[forma];
+    const aviso = document.getElementById("avisoPagamento");
 
-    let summary = null;
+    let resumoAtual = null;
 
-    function readJSON(key, fallback) {
+    function lerJSON(chave, padrao) {
       try {
-        return JSON.parse(
-          localStorage.getItem(key) || 'null'
-        ) ?? fallback;
+        return JSON.parse(localStorage.getItem(chave) || "null") ?? padrao;
       } catch {
-        return fallback;
+        return padrao;
       }
     }
 
-    function setText(id, value) {
-      const element = document.getElementById(id);
+    function definirTexto(id, valor) {
+      const elemento = document.getElementById(id);
 
-      if (element) {
-        element.textContent = value;
+      if (elemento) {
+        elemento.textContent = valor;
       }
     }
 
-    function showNotice(message, error = false) {
-      if (!notice) return;
+    function mostrarAviso(mensagem, erro = false) {
+      if (!aviso) return;
 
-      notice.hidden = false;
+      aviso.hidden = false;
 
-      const strong = notice.querySelector('strong');
-      const paragraph = notice.querySelector('p');
+      const titulo = aviso.querySelector("strong");
+      const texto = aviso.querySelector("p");
 
-      if (strong) {
-        strong.textContent = error
-          ? 'Não foi possível continuar.'
-          : 'Pedido registrado.';
+      if (titulo) {
+        titulo.textContent = erro
+          ? "Não foi possível continuar."
+          : "Pedido registrado.";
       }
 
-      if (paragraph) {
-        paragraph.textContent = message;
+      if (texto) {
+        texto.textContent = mensagem;
       }
     }
 
-    async function api(path, options = {}) {
+    async function chamarAPI(caminho, opcoes = {}) {
       const token = localStorage.getItem(STORAGE.token);
 
-      const response = await fetch(`${API}${path}`, {
-        ...options,
+      const resposta = await fetch(`${API}${caminho}`, {
+        ...opcoes,
 
         headers: {
-          'Content-Type': 'application/json',
-
-          ...(token
-            ? { Authorization: `Bearer ${token}` }
+          ...(opcoes.body
+            ? {
+                "Content-Type": "application/json",
+              }
             : {}),
 
-          ...(options.headers || {})
+          ...(token
+            ? {
+                Authorization: `Bearer ${token}`,
+              }
+            : {}),
+
+          ...(opcoes.headers || {}),
+        },
+      });
+
+      const dados = await resposta.json().catch(() => ({}));
+
+      if (!resposta.ok) {
+        throw new Error(dados.mensagem || "Erro ao comunicar com o servidor.");
+      }
+
+      return dados;
+    }
+
+    function prepararResumo() {
+      const painel = document.querySelector(".summary-panel");
+
+      if (!painel) return;
+
+      const linhas = [...painel.querySelectorAll(".summary-line")];
+
+      const ids = ["subtotalPagamento", "fretePagamento", "descontoPagamento"];
+
+      linhas.forEach((linha, indice) => {
+        const valor = linha.querySelector("strong");
+
+        if (valor && ids[indice]) {
+          valor.id = ids[indice];
         }
       });
 
-      const data = await response.json().catch(() => ({}));
+      const total = painel.querySelector(".total-line strong");
 
-      if (!response.ok) {
-        throw new Error(
-          data.mensagem || 'Erro ao comunicar com o servidor.'
-        );
+      if (total) {
+        total.id = "totalPagamento";
       }
 
-      return data;
-    }
+      function criarLinha(id, titulo, valor) {
+        if (document.getElementById(id)) return;
 
-    function safeImage(value) {
-      if (!value) return '';
+        const linha = document.createElement("div");
 
-      try {
-        const url = new URL(value, window.location.href);
+        linha.className = "summary-line";
 
-        return ['http:', 'https:'].includes(url.protocol)
-          ? url.href
-          : '';
-      } catch {
-        return '';
+        const nome = document.createElement("span");
+        nome.textContent = titulo;
+
+        const resultado = document.createElement("strong");
+        resultado.id = id;
+        resultado.textContent = valor;
+
+        linha.append(nome, resultado);
+
+        painel.appendChild(linha);
+      }
+
+      criarLinha("cupomPagamento", "Cupom", "Nenhum");
+
+      criarLinha("cepEntregaPagamento", "CEP de entrega", "Não informado");
+
+      if (!document.getElementById("itensResumoPedido")) {
+        const titulo = document.createElement("h4");
+
+        titulo.textContent = "Produtos do pedido";
+
+        const lista = document.createElement("div");
+
+        lista.id = "itensResumoPedido";
+
+        lista.className = "payment-summary-items";
+
+        painel.prepend(lista);
+        painel.prepend(titulo);
       }
     }
 
-    function escapeHTML(value) {
-      return String(value ?? '').replace(/[&<>"']/g, char => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-      })[char]);
-    }
+    function renderizarItens(itens) {
+      const lista = document.getElementById("itensResumoPedido");
 
-    function renderItems(items) {
-      const container = document.getElementById(
-        'itensResumoPedido'
-      );
+      if (!lista) return;
 
-      if (!container) return;
+      lista.replaceChildren();
 
-      container.replaceChildren();
+      if (!itens || itens.length === 0) {
+        const mensagem = document.createElement("p");
 
-      if (!items.length) {
-        const paragraph = document.createElement('p');
+        mensagem.textContent = "Nenhum produto encontrado.";
 
-        paragraph.textContent =
-          'Nenhum produto foi encontrado no carrinho.';
-
-        container.appendChild(paragraph);
+        lista.appendChild(mensagem);
 
         return;
       }
 
-      const localItems = readJSON(STORAGE.cart, []);
+      for (const item of itens) {
+        const artigo = document.createElement("article");
 
-      const localMap = new Map(
-        localItems.map(item => [String(item.id), item])
-      );
+        artigo.className = "payment-order-item";
 
-      for (const item of items) {
-        const local = localMap.get(String(item.id)) || {};
+        const descricao = document.createElement("div");
 
-        const image = safeImage(local.imagem);
+        const nome = document.createElement("strong");
 
-        const row = document.createElement('article');
+        nome.textContent = item.nome;
 
-        row.className = 'payment-order-item';
+        const quantidade = document.createElement("span");
 
-        row.innerHTML = `
-          <div class="payment-order-thumb">
-            ${image
-              ? `<img src="${escapeHTML(image)}" alt="" loading="lazy">`
-              : '🎸'}
-          </div>
+        quantidade.textContent = `Quantidade: ${item.quantidade}`;
 
-          <div class="payment-order-description">
+        const preco = document.createElement("small");
 
-            <strong>${escapeHTML(item.nome)}</strong>
+        preco.textContent = `${moeda.format(Number(item.preco))} cada`;
 
-            <span>
-              Quantidade: ${Number(item.quantidade)}
-            </span>
+        const total = document.createElement("strong");
 
-            <small>
-              ${money.format(Number(item.preco))} cada
-            </small>
+        total.textContent = moeda.format(
+          Number(item.preco) * Number(item.quantidade),
+        );
 
-          </div>
+        descricao.append(nome, quantidade, preco);
 
-          <strong class="payment-order-total">
-            ${money.format(
-              Number(item.preco) * Number(item.quantidade)
-            )}
-          </strong>
-        `;
+        artigo.append(descricao, total);
 
-        container.appendChild(row);
+        lista.appendChild(artigo);
       }
     }
 
-    function renderSummary(data) {
-      summary = data;
+    function renderizarResumo(resumo) {
+      resumoAtual = resumo;
 
-      setText(
-        'subtotalPagamento',
-        money.format(Number(data.subtotal || 0))
+      definirTexto(
+        "subtotalPagamento",
+        moeda.format(Number(resumo.subtotal || 0)),
       );
 
-      setText(
-        'fretePagamento',
-        'A combinar (não incluído)'
+      definirTexto("fretePagamento", "A combinar");
+
+      definirTexto(
+        "descontoPagamento",
+        `− ${moeda.format(Number(resumo.desconto || 0))}`,
       );
 
-      setText(
-        'descontoPagamento',
-        `− ${money.format(Number(data.desconto || 0))}`
+      definirTexto(
+        "cupomPagamento",
+        resumo.cupom?.codigo || checkout.codigoCupom || "Nenhum",
       );
 
-      setText(
-        'cupomPagamento',
-        data.cupom?.codigo || 'Nenhum'
+      definirTexto(
+        "totalPagamento",
+        moeda.format(Number(resumo.totalSemFrete || 0)),
       );
 
-      setText(
-        'totalPagamento',
-        money.format(Number(data.totalSemFrete || 0))
+      definirTexto(
+        "cepEntregaPagamento",
+        resumo.cep || checkout.cep || "Não informado",
       );
 
-      setText(
-        'cepEntregaPagamento',
-        data.cep
-          ? `CEP de entrega: ${data.cep}`
-          : 'CEP de entrega: não informado'
-      );
-
-      renderItems(data.itens || []);
+      renderizarItens(resumo.itens || []);
     }
 
-    // Exibe a forma de pagamento escolhida.
-    document.querySelectorAll('.payment-info-panel')
-      .forEach(panel => {
-        panel.hidden = !method || panel.id !== method.panel;
-      });
+    // PREPARAR RESUMO
+    prepararResumo();
 
-    if (!method) {
-      showNotice(
-        'Volte ao carrinho, escolha uma forma de pagamento e tente novamente.',
-        true
+    // VERIFICAR FORMA DE PAGAMENTO
+    const forma = formas[formaPagamento];
+
+    if (!forma) {
+      mostrarAviso(
+        "Volte ao carrinho e selecione uma forma de pagamento.",
+        true,
       );
 
-      if (button) button.disabled = true;
+      if (botao) botao.disabled = true;
 
       return;
     }
 
-    setText('iconePagamento', method.icon);
-    setText('tituloFormaPagamento', method.title);
-    setText('statusPagamento', 'Selecionado');
-    setText('descricaoFormaPagamento', method.description);
+    definirTexto("iconePagamento", forma.icone);
+    definirTexto("tituloFormaPagamento", forma.titulo);
+    definirTexto("statusPagamento", "Selecionado");
 
-    setText(
-      'detalhePagamento',
-      forma === 'cartao-credito'
+    definirTexto("descricaoFormaPagamento", forma.descricao);
+
+    definirTexto(
+      "detalhePagamento",
+      formaPagamento === "cartao-credito"
         ? `${parcelas} parcela(s)`
-        : method.detail
+        : "Pagamento à vista.",
     );
 
-    if (forma === 'cartao-credito') {
-      const installmentResult = document.getElementById(
-        'resultadoParcelamento'
-      );
-
-      if (installmentResult) {
-        installmentResult.hidden = false;
-      }
-
-      setText(
-        'quantidadeParcelas',
-        `${parcelas} parcela(s) selecionada(s)`
-      );
-    }
-
-    // Verifica a sessão do cliente.
-    if (!localStorage.getItem(STORAGE.token)) {
-      showNotice(
-        'Sua sessão não está ativa. Entre na sua conta antes de finalizar o pedido.',
-        true
-      );
-
-      if (button) button.disabled = true;
-
-      return;
-    }
-
-    if (
-      forma === 'cartao-credito' &&
-      ![1, 2, 3, 6, 12].includes(parcelas)
-    ) {
-      showNotice(
-        'A quantidade de parcelas selecionada é inválida. Volte ao carrinho.',
-        true
-      );
-
-      if (button) button.disabled = true;
-
-      return;
-    }
-
-    // Busca novamente os valores verdadeiros no servidor.
-    try {
-      const data = await api('/pedidos/resumo', {
-        method: 'POST',
-
-        body: JSON.stringify({
-          codigoCupom: checkout.codigoCupom || '',
-          cep: checkout.cep || ''
-        })
-      });
-
-      renderSummary(data.resumo);
-
-      if (notice) notice.hidden = true;
-
-    } catch (error) {
-      showNotice(error.message, true);
-
-      if (button) button.disabled = true;
-
-      return;
-    }
-
-    // Registra o pedido.
-    button?.addEventListener('click', async () => {
-      if (!summary || button.disabled) return;
-
-      button.disabled = true;
-
-      const originalText = button.textContent;
-
-      button.textContent = 'Registrando pedido...';
-
-      try {
-        const data = await api('/pedidos', {
-          method: 'POST',
-
-          body: JSON.stringify({
-            formaPagamento: forma,
-
-            parcelas:
-              forma === 'cartao-credito'
-                ? parcelas
-                : 1,
-
-            codigoCupom: checkout.codigoCupom || '',
-            cep: checkout.cep || ''
-          })
-        });
-
-        localStorage.removeItem(STORAGE.cart);
-        localStorage.removeItem(STORAGE.checkout);
-
-        setText(
-          'statusPagamento',
-          'Pedido registrado'
-        );
-
-        button.hidden = true;
-
-        showNotice(
-          `Pedido #${data.pedido.id_venda} registrado. Subtotal: ${money.format(Number(data.pedido.subtotal))}; desconto: ${money.format(Number(data.pedido.desconto))}. Frete ainda não incluído e aguardando cotação. Nenhuma cobrança foi realizada nesta etapa.`,
-          false
-        );
-
-      } catch (error) {
-        showNotice(error.message, true);
-
-        button.disabled = false;
-        button.textContent = originalText;
-      }
+    // MOSTRAR PAINEL CORRETO
+    document.querySelectorAll(".payment-info-panel").forEach((painel) => {
+      painel.hidden = painel.id !== forma.painel;
     });
-  }
-})();
 
-(() => {
-  'use strict';
+    if (formaPagamento === "cartao-credito") {
+      const resultado = document.getElementById("resultadoParcelamento");
 
-  const API = (window.ROCKLIFE_API_URL || 'http://localhost:3000/api').replace(/\/$/, '');
-
-  const STORAGE = {
-    token: 'rocklife_token',
-    cart: 'rocklife_carrinho_local',
-    checkout: 'rocklife_checkout'
-  };
-
-  const money = new Intl.NumberFormat('pt-BR', {
-    style: 'currency',
-    currency: 'BRL'
-  });
-
-  const methods = {
-    pix: {
-      panel: 'detalhesPix',
-      title: 'Pix',
-      icon: '💠',
-      description: 'Pagamento à vista via Pix.',
-      detail: 'A aprovação dependerá do provedor de pagamento.'
-    },
-
-    'cartao-credito': {
-      panel: 'detalhesCredito',
-      title: 'Cartão de crédito',
-      icon: '💳',
-      description: 'Pagamento com cartão de crédito.',
-      detail: 'Parcelamento selecionado.'
-    },
-
-    'cartao-debito': {
-      panel: 'detalhesDebito',
-      title: 'Cartão de débito',
-      icon: '💳',
-      description: 'Pagamento à vista no cartão de débito.',
-      detail: 'Débito em conta, mediante provedor.'
-    }
-  };
-
-  document.addEventListener('DOMContentLoaded', init);
-
-  async function init() {
-    const params = new URLSearchParams(window.location.search);
-
-    const checkout = readJSON(STORAGE.checkout, {});
-
-    const forma =
-      params.get('formaPagamento') ||
-      checkout.formaPagamento ||
-      '';
-
-    const parcelas = Number(
-      params.get('parcelas') ||
-      checkout.parcelas ||
-      1
-    );
-
-    const button = document.getElementById('btnEnviarPedido');
-    const notice = document.getElementById('avisoPagamento');
-
-    const method = methods[forma];
-
-    let summary = null;
-
-    function readJSON(key, fallback) {
-      try {
-        return JSON.parse(
-          localStorage.getItem(key) || 'null'
-        ) ?? fallback;
-      } catch {
-        return fallback;
-      }
-    }
-
-    function setText(id, value) {
-      const element = document.getElementById(id);
-
-      if (element) {
-        element.textContent = value;
-      }
-    }
-
-    function showNotice(message, error = false) {
-      if (!notice) return;
-
-      notice.hidden = false;
-
-      const strong = notice.querySelector('strong');
-      const paragraph = notice.querySelector('p');
-
-      if (strong) {
-        strong.textContent = error
-          ? 'Não foi possível continuar.'
-          : 'Pedido registrado.';
+      if (resultado) {
+        resultado.hidden = false;
       }
 
-      if (paragraph) {
-        paragraph.textContent = message;
-      }
-    }
-
-    async function api(path, options = {}) {
-      const token = localStorage.getItem(STORAGE.token);
-
-      const response = await fetch(`${API}${path}`, {
-        ...options,
-
-        headers: {
-          'Content-Type': 'application/json',
-
-          ...(token
-            ? { Authorization: `Bearer ${token}` }
-            : {}),
-
-          ...(options.headers || {})
-        }
-      });
-
-      const data = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        throw new Error(
-          data.mensagem || 'Erro ao comunicar com o servidor.'
-        );
-      }
-
-      return data;
-    }
-
-    function safeImage(value) {
-      if (!value) return '';
-
-      try {
-        const url = new URL(value, window.location.href);
-
-        return ['http:', 'https:'].includes(url.protocol)
-          ? url.href
-          : '';
-      } catch {
-        return '';
-      }
-    }
-
-    function escapeHTML(value) {
-      return String(value ?? '').replace(/[&<>"']/g, char => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-      })[char]);
-    }
-
-    function renderItems(items) {
-      const container = document.getElementById(
-        'itensResumoPedido'
-      );
-
-      if (!container) return;
-
-      container.replaceChildren();
-
-      if (!items.length) {
-        const paragraph = document.createElement('p');
-
-        paragraph.textContent =
-          'Nenhum produto foi encontrado no carrinho.';
-
-        container.appendChild(paragraph);
-
-        return;
-      }
-
-      const localItems = readJSON(STORAGE.cart, []);
-
-      const localMap = new Map(
-        localItems.map(item => [String(item.id), item])
-      );
-
-      for (const item of items) {
-        const local = localMap.get(String(item.id)) || {};
-
-        const image = safeImage(local.imagem);
-
-        const row = document.createElement('article');
-
-        row.className = 'payment-order-item';
-
-        row.innerHTML = `
-          <div class="payment-order-thumb">
-            ${image
-              ? `<img src="${escapeHTML(image)}" alt="" loading="lazy">`
-              : '🎸'}
-          </div>
-
-          <div class="payment-order-description">
-
-            <strong>${escapeHTML(item.nome)}</strong>
-
-            <span>
-              Quantidade: ${Number(item.quantidade)}
-            </span>
-
-            <small>
-              ${money.format(Number(item.preco))} cada
-            </small>
-
-          </div>
-
-          <strong class="payment-order-total">
-            ${money.format(
-              Number(item.preco) * Number(item.quantidade)
-            )}
-          </strong>
-        `;
-
-        container.appendChild(row);
-      }
-    }
-
-    function renderSummary(data) {
-      summary = data;
-
-      setText(
-        'subtotalPagamento',
-        money.format(Number(data.subtotal || 0))
-      );
-
-      setText(
-        'fretePagamento',
-        'A combinar (não incluído)'
-      );
-
-      setText(
-        'descontoPagamento',
-        `− ${money.format(Number(data.desconto || 0))}`
-      );
-
-      setText(
-        'cupomPagamento',
-        data.cupom?.codigo || 'Nenhum'
-      );
-
-      setText(
-        'totalPagamento',
-        money.format(Number(data.totalSemFrete || 0))
-      );
-
-      setText(
-        'cepEntregaPagamento',
-        data.cep
-          ? `CEP de entrega: ${data.cep}`
-          : 'CEP de entrega: não informado'
-      );
-
-      renderItems(data.itens || []);
-    }
-
-    // Exibe a forma de pagamento escolhida.
-    document.querySelectorAll('.payment-info-panel')
-      .forEach(panel => {
-        panel.hidden = !method || panel.id !== method.panel;
-      });
-
-    if (!method) {
-      showNotice(
-        'Volte ao carrinho, escolha uma forma de pagamento e tente novamente.',
-        true
-      );
-
-      if (button) button.disabled = true;
-
-      return;
-    }
-
-    setText('iconePagamento', method.icon);
-    setText('tituloFormaPagamento', method.title);
-    setText('statusPagamento', 'Selecionado');
-    setText('descricaoFormaPagamento', method.description);
-
-    setText(
-      'detalhePagamento',
-      forma === 'cartao-credito'
-        ? `${parcelas} parcela(s)`
-        : method.detail
-    );
-
-    if (forma === 'cartao-credito') {
-      const installmentResult = document.getElementById(
-        'resultadoParcelamento'
-      );
-
-      if (installmentResult) {
-        installmentResult.hidden = false;
-      }
-
-      setText(
-        'quantidadeParcelas',
-        `${parcelas} parcela(s) selecionada(s)`
+      definirTexto(
+        "quantidadeParcelas",
+        `${parcelas} parcela(s) selecionada(s)`,
       );
     }
 
-    // Verifica a sessão do cliente.
+    // VERIFICAR LOGIN
     if (!localStorage.getItem(STORAGE.token)) {
-      showNotice(
-        'Sua sessão não está ativa. Entre na sua conta antes de finalizar o pedido.',
-        true
-      );
+      mostrarAviso("Entre na sua conta para continuar.", true);
 
-      if (button) button.disabled = true;
+      if (botao) botao.disabled = true;
 
       return;
     }
 
     if (
-      forma === 'cartao-credito' &&
+      formaPagamento === "cartao-credito" &&
       ![1, 2, 3, 6, 12].includes(parcelas)
     ) {
-      showNotice(
-        'A quantidade de parcelas selecionada é inválida. Volte ao carrinho.',
-        true
-      );
+      mostrarAviso("Quantidade de parcelas inválida.", true);
 
-      if (button) button.disabled = true;
+      if (botao) botao.disabled = true;
 
       return;
     }
 
-    // Busca novamente os valores verdadeiros no servidor.
+    // BUSCAR RESUMO NO BANCO
     try {
-      const data = await api('/pedidos/resumo', {
-        method: 'POST',
+      const resposta = await chamarAPI("/pedidos/resumo", {
+        method: "POST",
 
         body: JSON.stringify({
-          codigoCupom: checkout.codigoCupom || '',
-          cep: checkout.cep || ''
-        })
+          codigoCupom: checkout.codigoCupom || "",
+
+          cep: checkout.cep || "",
+        }),
       });
 
-      renderSummary(data.resumo);
+      renderizarResumo(resposta.resumo);
 
-      if (notice) notice.hidden = true;
+      if (aviso) {
+        aviso.hidden = true;
+      }
+    } catch (erro) {
+      mostrarAviso(erro.message, true);
 
-    } catch (error) {
-      showNotice(error.message, true);
-
-      if (button) button.disabled = true;
+      if (botao) botao.disabled = true;
 
       return;
     }
 
-    // Registra o pedido.
-    button?.addEventListener('click', async () => {
-      if (!summary || button.disabled) return;
+    // REGISTRAR PEDIDO
+    botao?.addEventListener("click", async () => {
+      if (!resumoAtual || botao.disabled) return;
 
-      button.disabled = true;
+      const textoOriginal = botao.textContent;
 
-      const originalText = button.textContent;
+      botao.disabled = true;
 
-      button.textContent = 'Registrando pedido...';
+      botao.textContent = "Registrando pedido...";
 
       try {
-        const data = await api('/pedidos', {
-          method: 'POST',
+        const resposta = await chamarAPI("/pedidos", {
+          method: "POST",
 
           body: JSON.stringify({
-            formaPagamento: forma,
+            formaPagamento,
 
-            parcelas:
-              forma === 'cartao-credito'
-                ? parcelas
-                : 1,
+            parcelas: formaPagamento === "cartao-credito" ? parcelas : 1,
 
-            codigoCupom: checkout.codigoCupom || '',
-            cep: checkout.cep || ''
-          })
+            codigoCupom: checkout.codigoCupom || "",
+
+            cep: checkout.cep || "",
+          }),
         });
 
-        localStorage.removeItem(STORAGE.cart);
+        // LIMPAR CARRINHO APÓS REGISTRO
+        localStorage.removeItem(STORAGE.carrinho);
+
         localStorage.removeItem(STORAGE.checkout);
 
-        setText(
-          'statusPagamento',
-          'Pedido registrado'
+        definirTexto("statusPagamento", "Pedido registrado");
+
+        botao.hidden = true;
+
+        mostrarAviso(
+          `Pedido #${resposta.pedido.id_venda} registrado com sucesso. O frete será combinado. Nenhuma cobrança foi realizada nesta etapa.`,
         );
+      } catch (erro) {
+        mostrarAviso(erro.message, true);
 
-        button.hidden = true;
+        botao.disabled = false;
 
-        showNotice(
-          `Pedido #${data.pedido.id_venda} registrado. Subtotal: ${money.format(Number(data.pedido.subtotal))}; desconto: ${money.format(Number(data.pedido.desconto))}. Frete ainda não incluído e aguardando cotação. Nenhuma cobrança foi realizada nesta etapa.`,
-          false
-        );
-
-      } catch (error) {
-        showNotice(error.message, true);
-
-        button.disabled = false;
-        button.textContent = originalText;
+        botao.textContent = textoOriginal;
       }
     });
   }
