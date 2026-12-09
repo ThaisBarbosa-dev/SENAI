@@ -1,0 +1,116 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #080808;
+  color: #fff;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  background: #151515;
+  padding: 22px 6%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid #a00000;
+}
+
+header a {
+  color: white;
+  font-size: 23px;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+header span {
+  color: #ed0000;
+}
+
+button {
+  background: #a00000;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.perfil-container {
+  max-width: 850px;
+  margin: 45px auto;
+  padding: 20px;
+}
+
+.perfil-topo {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.avatar {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: #a00000;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 15px;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.perfil-topo h1 {
+  margin-bottom: 10px;
+}
+
+.perfil-card {
+  background: #171717;
+  border: 1px solid #333;
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 22px;
+}
+
+.perfil-card h2 {
+  color: #ff2424;
+  margin-bottom: 20px;
+}
+
+.perfil-card p {
+  margin: 14px 0;
+  color: #ccc;
+  overflow-wrap: anywhere;
+}
+
+.pedido-item {
+  padding: 15px 0;
+  border-bottom: 1px solid #333;
+  color: #ccc;
+}
+
+.btn-loja {
+  display: block;
+  text-align: center;
+  background: #a00000;
+  color: white;
+  padding: 15px;
+  border-radius: 7px;
+  text-decoration: none;
+}
+
+@media (max-width: 600px) {
+  header {
+    padding: 18px;
+  }
+
+  header a {
+    font-size: 18px;
+  }
+
+  .perfil-container {
+    margin: 20px auto;
+  }
+}

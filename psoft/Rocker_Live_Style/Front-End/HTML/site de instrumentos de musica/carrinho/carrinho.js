@@ -507,7 +507,7 @@
     async function atualizarResumo(mostrarSucesso) {
       if (!prontoNoServidor) return null;
 
-      const dados = await chamarAPI("/pedidos/resumo", {
+      const dados = await chamarAPI("/carrinho/resumo", {
         method: "POST",
 
         body: JSON.stringify({

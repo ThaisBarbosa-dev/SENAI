@@ -1,3 +1,4 @@
+
 /* ==========================================
    ROCKLIFE STORE - TELA DE CRIAR CONTA
 ========================================== */
@@ -19,22 +20,16 @@ body.auth-page {
   padding: 30px 20px;
 
   font-family: Arial, Helvetica, sans-serif;
-  color: #030303;
+  color: #f424d9;
 
-  
-    background-image:
-      linear-gradient(rgba(0, 0, 0, 0.45),
-        rgba(0, 0, 0, 0.75)),
-      url("../img/fundo_criar_conta.webp");
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.75)),
+    url("../img/fundo_criar_conta.webp");
 
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-
-    font-family: Arial, Helvetica, sans-serif;
-    color: #f424d9;
-
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
 }
 
 /* Logo */
@@ -42,7 +37,6 @@ body.auth-page {
   display: flex;
   flex-direction: column;
   align-items: center;
-
   margin-bottom: 25px;
 
   text-decoration: none;
@@ -76,7 +70,6 @@ body.auth-page {
 .auth-card {
   width: 100%;
   max-width: 460px;
-
   padding: 40px;
 
   background: rgba(20, 20, 20, 0.96);
@@ -95,7 +88,6 @@ body.auth-page {
 /* Detalhe vermelho superior */
 .auth-card::before {
   content: "";
-
   position: absolute;
   top: 0;
   left: 20%;
@@ -104,7 +96,6 @@ body.auth-page {
   height: 3px;
 
   background: linear-gradient(90deg, transparent, #ff0000, transparent);
-
   box-shadow: 0 0 15px #ff0000;
 }
 
@@ -193,7 +184,6 @@ body.auth-page {
 .btn-primary {
   width: 100%;
   padding: 16px;
-
   margin-top: 5px;
 
   background: linear-gradient(135deg, #ed0000, #a00000);
@@ -202,7 +192,7 @@ body.auth-page {
   border-radius: 22px;
 
   color: #ffffff;
-  font-size:25px;
+  font-size: 25px;
   font-weight: bold;
   letter-spacing: 1px;
 
@@ -215,7 +205,6 @@ body.auth-page {
 /* Efeito ao passar o mouse */
 .btn-primary:hover {
   background: linear-gradient(135deg, #ff2929, #c00000);
-
   transform: translateY(-3px);
 
   box-shadow: 0 8px 25px rgba(255, 0, 0, 0.4);
@@ -268,11 +257,92 @@ body.auth-page {
 }
 
 /* ==========================================
+   MOSTRAR / OCULTAR SENHA
+========================================== */
+
+.password-input-wrapper {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.password-input-wrapper input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding-right: 52px;
+}
+
+.password-input-wrapper .password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  z-index: 5;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 34px;
+  height: 34px;
+  margin: 0;
+  padding: 0;
+
+  border: 0;
+  border-radius: 6px;
+  appearance: none;
+
+  background: transparent;
+  color: #cccccc;
+  font: inherit;
+  line-height: 1;
+
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.password-input-wrapper .password-toggle:hover {
+  color: #ff3939;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.password-input-wrapper .password-toggle:focus-visible {
+  outline: 2px solid #ff3939;
+  outline-offset: 2px;
+}
+
+.password-icon {
+  display: block;
+  width: 21px;
+  height: 21px;
+
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  pointer-events: none;
+}
+
+.password-icon--hide {
+  display: none;
+}
+
+.password-toggle.is-visible .password-icon--show {
+  display: none;
+}
+
+.password-toggle.is-visible .password-icon--hide {
+  display: block;
+}
+
+/* ==========================================
    RESPONSIVIDADE PARA CELULARES
 ========================================== */
 
 @media (max-width: 600px) {
-
   /* Políticas no celular */
   .legal-consent {
     padding: 13px;
@@ -302,10 +372,6 @@ body.auth-page {
     padding: 14px;
     font-size: 14px;
   }
-
-  /* ==========================================
-   POLÍTICAS, LOGIN E VOLTAR PARA A LOJA
-========================================== */
 
   /* Área de aceitar as políticas */
   .legal-consent {

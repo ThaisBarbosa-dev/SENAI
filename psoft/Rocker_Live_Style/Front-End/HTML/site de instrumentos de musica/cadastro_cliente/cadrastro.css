@@ -1,5 +1,6 @@
+
 /* ========================================
-   ROCKLIFE STORE - TELA RECUPERAR SENHA
+   ROCKLIFE STORE - TELA DE LOGIN
 ======================================== */
 
 /* Reset geral */
@@ -10,31 +11,26 @@
 }
 
 /* Fundo da página */
+body.auth-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 30px 20px;
 
+  font-family: Arial, Helvetica, sans-serif;
+  color: #ffffff;
 
-  body.auth-page {
-    min-height: 100vh;
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.8)),
+    url("../img/fundo_cadastro.webp");
 
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-
-    padding: 30px 20px;
-
-    font-family: Arial, Helvetica, sans-serif;
-    color: #ffffff;
-
-    background:
-      linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.8)),
-      url("../img/fundo_cadastro.webp");
-
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-  }
-
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
 
 /* Textura decorativa no fundo */
 body.auth-page::before {
@@ -69,7 +65,7 @@ body.auth-page::before {
   position: relative;
   z-index: 1;
 
-  transition: 1.3s;
+  transition: 0.3s;
 }
 
 .auth-brand span:first-child {
@@ -119,7 +115,6 @@ body.auth-page::before {
   height: 3px;
 
   background: linear-gradient(90deg, transparent, #ff2020, transparent);
-
   box-shadow: 0 0 15px #ff0000;
 }
 
@@ -199,7 +194,7 @@ body.auth-page::before {
   font-size: 12px;
 }
 
-/* Botão */
+/* Botão principal */
 .btn-primary {
   width: 100%;
   padding: 16px;
@@ -273,6 +268,88 @@ body.auth-page::before {
 
 .auth-back:hover {
   color: #ff2929;
+}
+
+/* ========================================
+   MOSTRAR / OCULTAR SENHA
+======================================== */
+
+.password-input-wrapper {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.password-input-wrapper input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding-right: 52px;
+}
+
+.password-input-wrapper .password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  z-index: 5;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 34px;
+  height: 34px;
+  margin: 0;
+  padding: 0;
+
+  border: 0;
+  border-radius: 6px;
+  appearance: none;
+
+  background: transparent;
+  color: #cccccc;
+  font: inherit;
+  line-height: 1;
+
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.password-input-wrapper .password-toggle:hover {
+  color: #ff3939;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.password-input-wrapper .password-toggle:focus-visible {
+  outline: 2px solid #ff3939;
+  outline-offset: 2px;
+}
+
+.password-icon {
+  display: block;
+  width: 21px;
+  height: 21px;
+
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  pointer-events: none;
+}
+
+.password-icon--hide {
+  display: none;
+}
+
+.password-toggle.is-visible .password-icon--show {
+  display: none;
+}
+
+.password-toggle.is-visible .password-icon--hide {
+  display: block;
 }
 
 /* Responsividade para celulares */

@@ -1837,6 +1837,84 @@ button:focus-visible {
       width: 100%;
     }
   }
+
+  /* ==========================================
+   ROCKLIFE - BOTÃO MOSTRAR/OCULTAR SENHA
+   Estilos válidos em computador e celular
+========================================== */
+
+  .password-input-wrapper {
+    position: relative;
+    display: block;
+    width: 100%;
+  }
+
+  .password-input-wrapper input {
+    box-sizing: border-box;
+    width: 100%;
+    padding-right: 52px;
+  }
+
+  .password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+
+    z-index: 5;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 34px;
+    height: 34px;
+    padding: 0;
+
+    border: none;
+    border-radius: 6px;
+
+    background: transparent;
+    color: #cccccc;
+
+    cursor: pointer;
+  }
+
+  .password-toggle:hover {
+    color: #ff3939;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .password-toggle:focus-visible {
+    outline: 2px solid #ff3939;
+    outline-offset: 2px;
+  }
+
+  .password-icon {
+    display: block;
+    width: 21px;
+    height: 21px;
+
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    pointer-events: none;
+  }
+
+  .password-icon--hide {
+    display: none;
+  }
+
+  .password-toggle.is-visible .password-icon--show {
+    display: none;
+  }
+
+  .password-toggle.is-visible .password-icon--hide {
+    display: block;
+  }
 }
 
 /* ============================================================
