@@ -1,407 +1,392 @@
--- phpMyAdmin SQL Dump
--- version 5.2.1
--- https://www.phpmyadmin.net/
---
--- Host: 127.0.0.1
--- Tempo de geração: 07/12/2026 às 21:33
--- Versão do servidor: 10.4.32-MariaDB
--- Versão do PHP: 8.2.12
 
-SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
-START TRANSACTION;
-SET time_zone = "+00:00";
+-- =====================================================
+-- ROCKLIFE STORE
+-- BANCO DE DADOS COMPLETO
+-- MariaDB / MySQL
+-- =====================================================
 
+CREATE DATABASE IF NOT EXISTS loja_rockstyle
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
 
-/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
-/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
-/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!40101 SET NAMES utf8mb4 */;
+USE loja_rockstyle;
 
---
--- Banco de dados: `loja_rockstyle`
---
+SET FOREIGN_KEY_CHECKS = 0;
 
--- --------------------------------------------------------
- create database 'loja_rockstyle'
---
--- Estrutura para tabela `carrinho`
---
+-- =====================================================
+-- 1. TABELA: CATEGORIAS
+-- =====================================================
 
-CREATE TABLE `carrinho` (
-  `id_carrinho` int(11) NOT NULL,
-  `id_cliente` int(11) NOT NULL,
-  `id_produto` int(11) NOT NULL,
-  `quantidade` int(11) NOT NULL DEFAULT 1,
-  `adicionado_em` datetime DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE categorias (
+    id_categoria INT NOT NULL AUTO_INCREMENT,
+    nome_categoria VARCHAR(50) NOT NULL,
 
--- --------------------------------------------------------
+    PRIMARY KEY (id_categoria),
+    UNIQUE KEY uk_nome_categoria (nome_categoria)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
---
--- Estrutura para tabela `categorias`
---
-
-CREATE TABLE `categorias` (
-  `id_categoria` int(11) NOT NULL,
-  `nome_categoria` varchar(50) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Despejando dados para a tabela `categorias`
---
-
-INSERT INTO `categorias` (`id_categoria`, `nome_categoria`) VALUES
-(7, 'Acessórios'),
-(4, 'Amplificador'),
+INSERT INTO categorias (id_categoria, nome_categoria) VALUES
+(1, 'Guitarra'),
 (2, 'Baixo'),
 (3, 'Bateria'),
+(5, 'Jaquetas'),
 (6, 'Camisetas'),
-(1, 'Guitarra'),
-(5, 'Jaquetas');
+(7, 'Acessórios');
 
--- --------------------------------------------------------
+-- =====================================================
+-- 2. TABELA: CLIENTES
+-- =====================================================
 
---
--- Estrutura para tabela `clientes`
---
+CREATE TABLE clientes (
+    id_cliente INT NOT NULL AUTO_INCREMENT,
+    nome_cliente VARCHAR(100) NOT NULL,
+    cpf VARCHAR(14) NOT NULL,
+    email VARCHAR(100) NOT NULL,
+    telefone VARCHAR(15) DEFAULT NULL,
+    endereco VARCHAR(255) NOT NULL,
+    senha_hash VARCHAR(255) DEFAULT NULL,
+    cep VARCHAR(8) DEFAULT NULL,
+    tipo_usuario VARCHAR(20) NOT NULL DEFAULT 'cliente',
 
-CREATE TABLE `clientes` (
-  `id_cliente` int(11) NOT NULL,
-  `nome_cliente` varchar(100) NOT NULL,
-  `cpf` varchar(14) NOT NULL,
-  `email` varchar(100) NOT NULL,
-  `telefone` varchar(15) DEFAULT NULL,
-  `endereco` varchar(255) NOT NULL,
-  `senha_hash` varchar(255) DEFAULT NULL,
-  `cep` varchar(8) DEFAULT NULL,
-  `tipo_usuario` varchar(20) NOT NULL DEFAULT 'cliente'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    PRIMARY KEY (id_cliente),
+    UNIQUE KEY uk_clientes_cpf (cpf),
+    UNIQUE KEY uk_clientes_email (email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
---
--- Despejando dados para a tabela `clientes`
---
+-- =====================================================
+-- 3. TABELA: CUPONS
+-- =====================================================
 
-INSERT INTO `clientes` (`id_cliente`, `nome_cliente`, `cpf`, `email`, `telefone`, `endereco`, `senha_hash`, `cep`, `tipo_usuario`) VALUES
-(1, 'Joh', '67398249002', 'joardson59@gmail.com', '(19) 99507-6813', 'rua casa do caralho', 'scrypt$353d290398d6fccefc13263369e64c4f$ddef50037988a7d184aaf1e98414fe9bf69b48ed83ece905b19c441091d06cbf66f4fdc52d69787a83ac834fbfcbc6690713521f91a63beb4839e085a83c9acd', '12345667', 'cliente');
+CREATE TABLE cupons (
+    id_cupom INT NOT NULL AUTO_INCREMENT,
+    codigo VARCHAR(30) NOT NULL,
+    percentual_desconto DECIMAL(5,2) DEFAULT 0.00,
+    valor_desconto DECIMAL(10,2) DEFAULT 0.00,
+    ativo TINYINT(1) DEFAULT 1,
+    inicio_em DATETIME DEFAULT NULL,
+    fim_em DATETIME DEFAULT NULL,
 
--- --------------------------------------------------------
+    PRIMARY KEY (id_cupom),
+    UNIQUE KEY uk_codigo_cupom (codigo)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
---
--- Estrutura para tabela `cupons`
---
+INSERT INTO cupons
+(codigo, percentual_desconto, valor_desconto, ativo)
+VALUES
+('ROCK10', 10.00, 0.00, 1),
+('ROCK05', 5.00, 0.00, 1),
+('ROCK15', 15.00, 0.00, 1),
+('ROCK20', 20.00, 0.00, 1),
+('ROCK25', 25.00, 0.00, 1),
+('ROCK30', 30.00, 0.00, 1);
 
-CREATE TABLE `cupons` (
-  `id_cupom` int(11) NOT NULL,
-  `codigo` varchar(30) NOT NULL,
-  `percentual_desconto` decimal(5,2) DEFAULT 0.00,
-  `valor_desconto` decimal(10,2) DEFAULT 0.00,
-  `ativo` tinyint(1) DEFAULT 1,
-  `inicio_em` datetime DEFAULT NULL,
-  `fim_em` datetime DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- =====================================================
+-- 4. TABELA: ESTILOS DE MODA
+-- =====================================================
 
---
--- Despejando dados para a tabela `cupons`
---
+CREATE TABLE estilos_moda (
+    id_moda INT NOT NULL AUTO_INCREMENT,
+    descricao_moda VARCHAR(100) NOT NULL,
+    genero ENUM(
+        'Masculino',
+        'Feminino',
+        'Unissex'
+    ) NOT NULL,
 
-INSERT INTO `cupons` (`id_cupom`, `codigo`, `percentual_desconto`, `valor_desconto`, `ativo`, `inicio_em`, `fim_em`) VALUES
-(1, 'ROCK10', 10.00, 0.00, 1, NULL, NULL),
-(2, 'ROCK05', 5.00, 0.00, 1, NULL, NULL),
-(3, 'ROCK15', 15.00, 0.00, 1, NULL, NULL),
-(4, 'ROCK20', 20.00, 0.00, 1, NULL, NULL),
-(5, 'ROCK25', 25.00, 0.00, 1, NULL, NULL),
-(6, 'ROCK30', 30.00, 0.00, 1, NULL, NULL);
+    PRIMARY KEY (id_moda)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- --------------------------------------------------------
+-- =====================================================
+-- 5. TABELA: LOGÍSTICA
+-- =====================================================
 
---
--- Estrutura para tabela `detalhes_instrumentos`
---
+CREATE TABLE logistica (
+    id_logistica INT NOT NULL AUTO_INCREMENT,
+    tipo_entrega VARCHAR(50) NOT NULL,
+    valor_frete DECIMAL(10,2) NOT NULL DEFAULT 0.00,
 
-CREATE TABLE `detalhes_instrumentos` (
-  `id_produto` int(11) NOT NULL,
-  `personalizacao` varchar(150) NOT NULL,
-  `eh_kit` tinyint(1) NOT NULL DEFAULT 0
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    PRIMARY KEY (id_logistica)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- --------------------------------------------------------
+INSERT INTO logistica
+(id_logistica, tipo_entrega, valor_frete)
+VALUES
+(1, 'Entrega estimada (teste local)', 19.90),
+(2, 'RETIRADA_LOJA', 0.00);
 
---
--- Estrutura para tabela `detalhes_roupas`
---
+-- =====================================================
+-- 6. TABELA: PRODUTOS
+-- =====================================================
 
-CREATE TABLE `detalhes_roupas` (
-  `id_produto` int(11) NOT NULL,
-  `id_moda` int(11) DEFAULT NULL,
-  `tamanho` varchar(10) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE produtos (
+    id_produto INT NOT NULL AUTO_INCREMENT,
+    id_categoria INT NOT NULL,
+    nome_produto VARCHAR(100) NOT NULL,
+    preco DECIMAL(10,2) NOT NULL,
+    estoque INT NOT NULL DEFAULT 0,
 
--- --------------------------------------------------------
+    PRIMARY KEY (id_produto),
+    KEY idx_produtos_categoria (id_categoria),
 
---
--- Estrutura para tabela `estilos_moda`
---
+    CONSTRAINT fk_produtos_categoria
+        FOREIGN KEY (id_categoria)
+        REFERENCES categorias (id_categoria)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE `estilos_moda` (
-  `id_moda` int(11) NOT NULL,
-  `descricao_moda` varchar(100) NOT NULL,
-  `genero` enum('Masculino','Feminino','Unissex') NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- =====================================================
+-- 7. TABELA: DETALHES DOS INSTRUMENTOS
+-- =====================================================
 
--- --------------------------------------------------------
+CREATE TABLE detalhes_instrumentos (
+    id_produto INT NOT NULL,
+    personalizacao VARCHAR(150) NOT NULL,
+    eh_kit TINYINT(1) NOT NULL DEFAULT 0,
 
---
--- Estrutura para tabela `itens_venda`
---
+    PRIMARY KEY (id_produto),
 
-CREATE TABLE `itens_venda` (
-  `id_item` int(11) NOT NULL,
-  `id_venda` int(11) NOT NULL,
-  `id_produto` int(11) NOT NULL,
-  `quantidade` int(11) NOT NULL,
-  `preco_unitario` decimal(10,2) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    CONSTRAINT fk_instrumentos_produto
+        FOREIGN KEY (id_produto)
+        REFERENCES produtos (id_produto)
+        ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- --------------------------------------------------------
+-- =====================================================
+-- 8. TABELA: DETALHES DAS ROUPAS
+-- =====================================================
 
---
--- Estrutura para tabela `logistica`
---
+CREATE TABLE detalhes_roupas (
+    id_produto INT NOT NULL,
+    id_moda INT DEFAULT NULL,
+    tamanho VARCHAR(10) NOT NULL,
 
-CREATE TABLE `logistica` (
-  `id_logistica` int(11) NOT NULL,
-  `tipo_entrega` varchar(50) NOT NULL,
-  `valor_frete` decimal(10,2) NOT NULL DEFAULT 0.00
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    PRIMARY KEY (id_produto),
+    KEY idx_roupas_moda (id_moda),
 
---
--- Despejando dados para a tabela `logistica`
---
+    CONSTRAINT fk_roupas_produto
+        FOREIGN KEY (id_produto)
+        REFERENCES produtos (id_produto)
+        ON DELETE CASCADE,
 
-INSERT INTO `logistica` (`id_logistica`, `tipo_entrega`, `valor_frete`) VALUES
-(1, 'Entrega estimada (teste local)', 19.90);
+    CONSTRAINT fk_roupas_moda
+        FOREIGN KEY (id_moda)
+        REFERENCES estilos_moda (id_moda)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- --------------------------------------------------------
+-- =====================================================
+-- 9. TABELA: CARRINHO
+-- =====================================================
 
---
--- Estrutura para tabela `produtos`
---
+CREATE TABLE carrinho (
+    id_carrinho INT NOT NULL AUTO_INCREMENT,
+    id_cliente INT NOT NULL,
+    id_produto INT NOT NULL,
+    quantidade INT NOT NULL DEFAULT 1,
+    adicionado_em DATETIME DEFAULT CURRENT_TIMESTAMP,
 
-CREATE TABLE `produtos` (
-  `id_produto` int(11) NOT NULL,
-  `id_categoria` int(11) NOT NULL,
-  `nome_produto` varchar(100) NOT NULL,
-  `preco` decimal(10,2) NOT NULL,
-  `estoque` int(11) NOT NULL DEFAULT 0
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    PRIMARY KEY (id_carrinho),
+    KEY idx_carrinho_cliente (id_cliente),
+    KEY idx_carrinho_produto (id_produto),
 
--- --------------------------------------------------------
+    CONSTRAINT fk_carrinho_cliente
+        FOREIGN KEY (id_cliente)
+        REFERENCES clientes (id_cliente)
+        ON DELETE CASCADE,
 
---
--- Estrutura para tabela `vendas`
---
+    CONSTRAINT fk_carrinho_produto
+        FOREIGN KEY (id_produto)
+        REFERENCES produtos (id_produto)
+        ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE `vendas` (
-  `id_venda` int(11) NOT NULL,
-  `id_cliente` int(11) NOT NULL,
-  `id_logistica` int(11) NOT NULL,
-  `forma_pagamento` varchar(30) NOT NULL,
-  `data_venda` datetime DEFAULT current_timestamp(),
-  `data_entrega` datetime DEFAULT NULL,
-  `cep_entrega` varchar(8) DEFAULT NULL,
-  `parcelas` int(11) NOT NULL DEFAULT 1,
-  `subtotal` decimal(10,2) NOT NULL DEFAULT 0.00,
-  `desconto` decimal(10,2) NOT NULL DEFAULT 0.00,
-  `frete` decimal(10,2) NOT NULL DEFAULT 0.00,
-  `total` decimal(10,2) NOT NULL DEFAULT 0.00,
-  `status_pedido` varchar(30) NOT NULL DEFAULT 'aguardando_pagamento'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- =====================================================
+-- 10. TABELA: VENDAS
+-- =====================================================
 
---
--- Índices para tabelas despejadas
---
+CREATE TABLE vendas (
+    id_venda INT NOT NULL AUTO_INCREMENT,
+    id_cliente INT NOT NULL,
+    id_logistica INT NOT NULL,
+    forma_pagamento VARCHAR(30) NOT NULL,
+    data_venda DATETIME DEFAULT CURRENT_TIMESTAMP,
+    data_entrega DATETIME DEFAULT NULL,
+    cep_entrega VARCHAR(8) DEFAULT NULL,
+    parcelas INT NOT NULL DEFAULT 1,
+    subtotal DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    desconto DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    frete DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    total DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    status_pedido VARCHAR(30) NOT NULL DEFAULT 'aguardando_pagamento',
 
---
--- Índices de tabela `carrinho`
---
-ALTER TABLE `carrinho`
-  ADD PRIMARY KEY (`id_carrinho`),
-  ADD KEY `id_cliente` (`id_cliente`),
-  ADD KEY `id_produto` (`id_produto`);
+    PRIMARY KEY (id_venda),
+    KEY idx_vendas_cliente (id_cliente),
+    KEY idx_vendas_logistica (id_logistica),
 
---
--- Índices de tabela `categorias`
---
-ALTER TABLE `categorias`
-  ADD PRIMARY KEY (`id_categoria`),
-  ADD UNIQUE KEY `nome_categoria` (`nome_categoria`);
+    CONSTRAINT fk_vendas_cliente
+        FOREIGN KEY (id_cliente)
+        REFERENCES clientes (id_cliente),
 
---
--- Índices de tabela `clientes`
---
-ALTER TABLE `clientes`
-  ADD PRIMARY KEY (`id_cliente`),
-  ADD UNIQUE KEY `cpf` (`cpf`),
-  ADD UNIQUE KEY `email` (`email`);
+    CONSTRAINT fk_vendas_logistica
+        FOREIGN KEY (id_logistica)
+        REFERENCES logistica (id_logistica)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
---
--- Índices de tabela `cupons`
---
-ALTER TABLE `cupons`
-  ADD PRIMARY KEY (`id_cupom`),
-  ADD UNIQUE KEY `codigo` (`codigo`);
+-- =====================================================
+-- 11. TABELA: ITENS DA VENDA
+-- =====================================================
 
---
--- Índices de tabela `detalhes_instrumentos`
---
-ALTER TABLE `detalhes_instrumentos`
-  ADD PRIMARY KEY (`id_produto`);
+CREATE TABLE itens_venda (
+    id_item INT NOT NULL AUTO_INCREMENT,
+    id_venda INT NOT NULL,
+    id_produto INT NOT NULL,
+    quantidade INT NOT NULL,
+    preco_unitario DECIMAL(10,2) NOT NULL,
 
---
--- Índices de tabela `detalhes_roupas`
---
-ALTER TABLE `detalhes_roupas`
-  ADD PRIMARY KEY (`id_produto`),
-  ADD KEY `id_moda` (`id_moda`);
+    PRIMARY KEY (id_item),
+    KEY idx_itens_venda (id_venda),
+    KEY idx_itens_produto (id_produto),
 
---
--- Índices de tabela `estilos_moda`
---
-ALTER TABLE `estilos_moda`
-  ADD PRIMARY KEY (`id_moda`);
+    CONSTRAINT fk_itens_venda
+        FOREIGN KEY (id_venda)
+        REFERENCES vendas (id_venda)
+        ON DELETE CASCADE,
 
---
--- Índices de tabela `itens_venda`
---
-ALTER TABLE `itens_venda`
-  ADD PRIMARY KEY (`id_item`),
-  ADD KEY `id_venda` (`id_venda`),
-  ADD KEY `id_produto` (`id_produto`);
+    CONSTRAINT fk_itens_produto
+        FOREIGN KEY (id_produto)
+        REFERENCES produtos (id_produto)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
---
--- Índices de tabela `logistica`
---
-ALTER TABLE `logistica`
-  ADD PRIMARY KEY (`id_logistica`);
+-- =====================================================
+-- 12. TABELA: PAGAMENTOS
+-- =====================================================
 
---
--- Índices de tabela `produtos`
---
-ALTER TABLE `produtos`
-  ADD PRIMARY KEY (`id_produto`),
-  ADD KEY `id_categoria` (`id_categoria`);
+CREATE TABLE pagamentos (
+    id_pagamento INT NOT NULL AUTO_INCREMENT,
+    id_venda INT NOT NULL,
 
---
--- Índices de tabela `vendas`
---
-ALTER TABLE `vendas`
-  ADD PRIMARY KEY (`id_venda`),
-  ADD KEY `id_cliente` (`id_cliente`),
-  ADD KEY `id_logistica` (`id_logistica`);
+    forma_pagamento ENUM(
+        'PIX',
+        'CARTAO_CREDITO',
+        'CARTAO_DEBITO',
+        'BOLETO',
+        'DINHEIRO_RETIRADA'
+    ) NOT NULL,
 
---
--- AUTO_INCREMENT para tabelas despejadas
---
+    valor_total DECIMAL(10,2) NOT NULL,
 
---
--- AUTO_INCREMENT de tabela `carrinho`
---
-ALTER TABLE `carrinho`
-  MODIFY `id_carrinho` int(11) NOT NULL AUTO_INCREMENT;
+    status_pagamento ENUM(
+        'PENDENTE',
+        'APROVADO',
+        'RECUSADO',
+        'CANCELADO',
+        'REEMBOLSADO'
+    ) NOT NULL DEFAULT 'PENDENTE',
 
---
--- AUTO_INCREMENT de tabela `categorias`
---
-ALTER TABLE `categorias`
-  MODIFY `id_categoria` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
+    codigo_transacao VARCHAR(150) DEFAULT NULL,
+    data_pagamento DATETIME DEFAULT NULL,
 
---
--- AUTO_INCREMENT de tabela `clientes`
---
-ALTER TABLE `clientes`
-  MODIFY `id_cliente` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+    PRIMARY KEY (id_pagamento),
+    KEY idx_pagamentos_venda (id_venda),
 
---
--- AUTO_INCREMENT de tabela `cupons`
---
-ALTER TABLE `cupons`
-  MODIFY `id_cupom` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+    CONSTRAINT fk_pagamentos_venda
+        FOREIGN KEY (id_venda)
+        REFERENCES vendas (id_venda),
 
---
--- AUTO_INCREMENT de tabela `estilos_moda`
---
-ALTER TABLE `estilos_moda`
-  MODIFY `id_moda` int(11) NOT NULL AUTO_INCREMENT;
+    CONSTRAINT chk_pagamento_valor
+        CHECK (valor_total >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
---
--- AUTO_INCREMENT de tabela `itens_venda`
---
-ALTER TABLE `itens_venda`
-  MODIFY `id_item` int(11) NOT NULL AUTO_INCREMENT;
+-- =====================================================
+-- 13. TABELA: PARCELAS DO PAGAMENTO
+-- =====================================================
 
---
--- AUTO_INCREMENT de tabela `logistica`
---
-ALTER TABLE `logistica`
-  MODIFY `id_logistica` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+CREATE TABLE parcelas_pagamento (
+    id_parcela INT NOT NULL AUTO_INCREMENT,
+    id_pagamento INT NOT NULL,
+    numero_parcela INT NOT NULL,
+    valor_parcela DECIMAL(10,2) NOT NULL,
+    data_vencimento DATE NOT NULL,
 
---
--- AUTO_INCREMENT de tabela `produtos`
---
-ALTER TABLE `produtos`
-  MODIFY `id_produto` int(11) NOT NULL AUTO_INCREMENT;
+    status_parcela ENUM(
+        'PENDENTE',
+        'PAGA',
+        'ATRASADA',
+        'CANCELADA'
+    ) NOT NULL DEFAULT 'PENDENTE',
 
---
--- AUTO_INCREMENT de tabela `vendas`
---
-ALTER TABLE `vendas`
-  MODIFY `id_venda` int(11) NOT NULL AUTO_INCREMENT;
+    data_pagamento DATETIME DEFAULT NULL,
 
---
--- Restrições para tabelas despejadas
---
+    PRIMARY KEY (id_parcela),
 
---
--- Restrições para tabelas `carrinho`
---
-ALTER TABLE `carrinho`
-  ADD CONSTRAINT `carrinho_ibfk_1` FOREIGN KEY (`id_cliente`) REFERENCES `clientes` (`id_cliente`) ON DELETE CASCADE,
-  ADD CONSTRAINT `carrinho_ibfk_2` FOREIGN KEY (`id_produto`) REFERENCES `produtos` (`id_produto`) ON DELETE CASCADE;
+    UNIQUE KEY uk_pagamento_parcela
+        (id_pagamento, numero_parcela),
 
---
--- Restrições para tabelas `detalhes_instrumentos`
---
-ALTER TABLE `detalhes_instrumentos`
-  ADD CONSTRAINT `detalhes_instrumentos_ibfk_1` FOREIGN KEY (`id_produto`) REFERENCES `produtos` (`id_produto`) ON DELETE CASCADE;
+    CONSTRAINT fk_parcelas_pagamento
+        FOREIGN KEY (id_pagamento)
+        REFERENCES pagamentos (id_pagamento)
+        ON DELETE CASCADE,
 
---
--- Restrições para tabelas `detalhes_roupas`
---
-ALTER TABLE `detalhes_roupas`
-  ADD CONSTRAINT `detalhes_roupas_ibfk_1` FOREIGN KEY (`id_produto`) REFERENCES `produtos` (`id_produto`) ON DELETE CASCADE,
-  ADD CONSTRAINT `detalhes_roupas_ibfk_2` FOREIGN KEY (`id_moda`) REFERENCES `estilos_moda` (`id_moda`);
+    CONSTRAINT chk_numero_parcela
+        CHECK (numero_parcela > 0),
 
---
--- Restrições para tabelas `itens_venda`
---
-ALTER TABLE `itens_venda`
-  ADD CONSTRAINT `itens_venda_ibfk_1` FOREIGN KEY (`id_venda`) REFERENCES `vendas` (`id_venda`) ON DELETE CASCADE,
-  ADD CONSTRAINT `itens_venda_ibfk_2` FOREIGN KEY (`id_produto`) REFERENCES `produtos` (`id_produto`);
+    CONSTRAINT chk_valor_parcela
+        CHECK (valor_parcela > 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
---
--- Restrições para tabelas `produtos`
---
-ALTER TABLE `produtos`
-  ADD CONSTRAINT `produtos_ibfk_1` FOREIGN KEY (`id_categoria`) REFERENCES `categorias` (`id_categoria`);
+-- =====================================================
+-- 14. TRIGGER: VALIDAR PAGAMENTO EM DINHEIRO
+-- =====================================================
 
---
--- Restrições para tabelas `vendas`
---
-ALTER TABLE `vendas`
-  ADD CONSTRAINT `vendas_ibfk_1` FOREIGN KEY (`id_cliente`) REFERENCES `clientes` (`id_cliente`),
-  ADD CONSTRAINT `vendas_ibfk_2` FOREIGN KEY (`id_logistica`) REFERENCES `logistica` (`id_logistica`);
-COMMIT;
+DELIMITER //
 
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
-/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+CREATE TRIGGER validar_dinheiro_retirada
+BEFORE INSERT ON pagamentos
+FOR EACH ROW
+BEGIN
+
+    IF NEW.forma_pagamento = 'DINHEIRO_RETIRADA'
+       AND NOT EXISTS (
+           SELECT 1
+           FROM vendas v
+           INNER JOIN logistica l
+               ON v.id_logistica = l.id_logistica
+           WHERE v.id_venda = NEW.id_venda
+             AND l.tipo_entrega = 'RETIRADA_LOJA'
+       )
+    THEN
+
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT =
+        'Pagamento em dinheiro permitido somente para retirada na loja.';
+
+    END IF;
+
+END//
+
+DELIMITER ;
+
+-- =====================================================
+-- 15. FINALIZAÇÃO
+-- =====================================================
+
+SET FOREIGN_KEY_CHECKS = 1;
+
+-- =====================================================
+-- 16. CONFERIR AS TABELAS
+-- =====================================================
+
+SHOW TABLES;
+
+-- Conferir categorias
+SELECT * FROM categorias;
+
+-- Conferir cupons
+SELECT * FROM cupons;
+
+-- Conferir logística
+SELECT * FROM logistica;
+
+-- Conferir estrutura de pagamentos
+DESCRIBE pagamentos;
+
+-- Conferir estrutura de parcelas
+DESCRIBE parcelas_pagamento;
