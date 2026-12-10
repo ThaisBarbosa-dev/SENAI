@@ -1,20 +1,19 @@
-// Importa o pacote mysql2 com suporte a Promises.
+// Importa o pacote do MySQL
 const mysql = require('mysql2/promise');
 
-// Carrega as variaveis de ambiente definidas no arquivo .env.
+//carregar as variaveis de ambiente do dotEnv
 require('dotenv').config();
 
-// Cria um pool de conexoes para reutilizar conexoes com o MySQL.
+// Criar um pool de conexões para reutilizar o mysql
 const pool = mysql.createPool({
-    host: process.env.DB_HOST,       // Endereco do servidor MySQL.
-    port: Number(process.env.DB_PORT), // Porta do MySQL.
-    user: process.env.DB_USER,       // Usuario do banco.
-    password: process.env.DB_PASSWORD, // Senha do banco.
-    database: process.env.DB_NAME,   // Banco que sera utilizado.
-    waitForConnections: true,        // Aguarda uma conexao ficar disponivel.
-    connectionLimit: 10,             // Limita a quantidade de conexoes simultaneas.
-    queueLimit: 0                    // Sem limite para a fila de requisicoes.
-});
-
-// Exporta o pool para que os Models possam executar comandos SQL.
+    host: process.env.DB_HOST,  //Endereço do servidor MySQL
+    port: Number(process.env.DB_PORT), //Porta do MySQL
+    user: process.env.DB_USER,  //Usuário do banco
+    password: process.env.DB_PASSWORD, //Senha do banco
+    database: process.env.DB_NAME, //Nome do banco de dados
+    waitForConnections: true, //Aguarda a conexão ficar disponivel.
+    connectionLimit: 10, // Limita a quantidade de conexoes simultaneas
+    queueLimit: 0       //Sem limites para fila de requisições
+})
+//Exporta o pool para os models possam executar comandos no SQL.
 module.exports = pool;

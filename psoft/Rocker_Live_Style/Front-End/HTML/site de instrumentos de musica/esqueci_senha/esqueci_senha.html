@@ -6,11 +6,12 @@
     <title>Recuperar Senha - RockLife Store</title>
     <link rel="stylesheet" href="esqueci_senha.css" />
     <script src="esqueci.js" defer></script>
+    <script src="../senha-toggle.js" defer></script>
   </head>
 
   <body class="auth-page">
     <a
-      href="../cadastro_cliente/cadrastro.html"
+      href="../../../CSS(correção)/esqueci_senha.css"
       class="auth-brand"
       aria-label="RockLife Store - Voltar ao início"
     >
@@ -26,7 +27,7 @@
         conta.
       </p>
 
-      <form action="cadrastro.html" method="GET" class="auth-form">
+      <form action="#" method="post" class="auth-form">
         <div class="form-group">
           <label for="email">Seu e-mail cadastrado</label>
           <input
@@ -39,20 +40,61 @@
         </div>
 
         <div class="form-group">
-          <label for="nova-senha">Nova senha</label>
-          <input
-            type="password"
-            id="nova-senha"
-            name="nova-senha"
-            minlength="8"
-            placeholder="Mínimo de 8 caracteres"
-            aria-describedby="dica-nova-senha"
-            required
-          />
-          <span id="dica-nova-senha" class="form-hint"
-            >Digite a nova senha (mínimo de 8 caracteres) que você deseja usar
-            para entrar.</span
-          >
+          <button type="button" id="btn-solicitar-codigo" class="btn-primary">Solicitar código de recuperação</button>
+        </div>
+        <div class="form-group">
+          <label for="codigo-recuperacao">Código de recuperação</label>
+          <input type="text" id="codigo-recuperacao" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="one-time-code" required />
+        </div>
+        <div class="form-group">
+          <label for="nova-senha">Digite sua nova senha</label>
+
+          <div class="password-input-wrapper">
+            <input
+              type="password"
+              id="nova-senha"
+              name="nova-senha"
+              minlength="8"
+              placeholder="Mínimo de 8 caracteres"
+              autocomplete="new-password"
+              aria-describedby="dica-nova-senha"
+              required
+            />
+
+            <button
+              type="button"
+              class="password-toggle"
+              data-toggle-password
+              aria-controls="nova-senha"
+              aria-label="Mostrar senha"
+              aria-pressed="false"
+            >
+              <!-- Olho aberto -->
+              <svg
+                class="password-icon password-icon--show"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+
+              <!-- Olho fechado -->
+              <svg
+                class="password-icon password-icon--hide"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.2 4.2M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.5 0 2.8-.3 4-.8"
+                />
+              </svg>
+            </button>
+          </div>
+
+          <span id="dica-nova-senha" class="form-hint">
+            Use pelo menos 8 caracteres.
+          </span>
         </div>
 
         <button type="submit" id="btn-senha" class="btn-primary">
@@ -61,17 +103,23 @@
       </form>
 
       <div class="auth-links">
-        <a href="../cadastro_cliente/cadrastro.html"> Lembrei minha senha! Voltar ao login </a>
+        <a href="../cadastro_cliente/cadastro.html">
+          Lembrei minha senha! Voltar ao login
+        </a>
         <p>
           Não tem conta?
           <a href="../cadastro_cliente/criar_conta.html">Criar cadastro</a>
         </p>
         <p>
-          <a href="../politicas/politica_privacidade.html">Política de Privacidade (LGPD)</a>
+          <a href="../politicas/politica_privacidade.html"
+            >Política de Privacidade (LGPD)</a
+          >
         </p>
       </div>
     </main>
 
-    <a href="../cadastro_produto/index.html" class="auth-back">&larr; Voltar para a loja</a>
+    <a href="../cadastro_produto/index.html" class="auth-back"
+      >&larr; Voltar para a loja</a
+    >
   </body>
 </html>

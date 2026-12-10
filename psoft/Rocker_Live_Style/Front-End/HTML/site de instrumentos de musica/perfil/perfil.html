@@ -1,0 +1,70 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Meu Perfil | RockLife Store</title>
+
+    <link rel="stylesheet" href="../../../CSS(correção)/perfil.css">
+
+    <script src="perfil.js" defer></script>
+</head>
+
+<body>
+
+    <header>
+        <a href="../cadastro_produto/index.html">
+            ROCKLIFE <span>STORE</span>
+        </a>
+
+        <button id="btn-sair">Sair da conta</button>
+    </header>
+
+    <main class="perfil-container">
+
+        <section class="perfil-topo">
+            <div class="avatar">
+                <span id="iniciais">RL</span>
+            </div>
+
+            <h1 id="nomeSaudacao">Meu Perfil</h1>
+            <p>Bem-vindo à sua conta RockLife!</p>
+        </section>
+
+        <section class="perfil-card">
+
+            <h2>Meus dados</h2>
+
+            <p><strong>Nome:</strong> <span id="nome"></span></p>
+
+            <p><strong>E-mail:</strong> <span id="email"></span></p>
+
+            <p><strong>Telefone:</strong> <span id="telefone"></span></p>
+
+            <p><strong>Endereço:</strong> <span id="endereco"></span></p>
+
+            <p><strong>CEP:</strong> <span id="cep"></span></p>
+
+        </section>
+
+        <section class="perfil-card">
+
+            <h2>Meus pedidos</h2>
+
+            <div id="listaPedidos">
+                Carregando seus pedidos...
+            </div>
+
+        </section>
+
+        <a class="btn-loja" href="../cadastro_produto/index.html">
+            Voltar para a loja
+        </a>
+
+    </main>
+
+</body>
+</html>
