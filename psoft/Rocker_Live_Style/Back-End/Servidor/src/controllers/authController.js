@@ -169,3 +169,4 @@ const AuthController = {
 };
 
 module.exports = AuthController;
+//controla as requisiçoes

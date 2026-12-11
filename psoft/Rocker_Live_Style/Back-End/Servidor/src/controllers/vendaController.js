@@ -1,0 +1,1 @@
+//administração e consultas de registros de vendas

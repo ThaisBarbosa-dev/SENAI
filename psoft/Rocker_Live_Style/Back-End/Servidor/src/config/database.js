@@ -52,3 +52,5 @@ module.exports = {
   pool,
   testarConexao,
 };
+
+//conexão com MySQL

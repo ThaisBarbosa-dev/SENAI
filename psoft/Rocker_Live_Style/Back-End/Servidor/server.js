@@ -8,13 +8,13 @@ const express = require("express");
 const cors = require("cors");
 
 // Conexão com o banco.
-const { testarConexao } = require("./config/database");
+const { testarConexao } = require("./src/config/database");
 
 // Importação das rotas.
-const produtoRoutes = require("./routes/route");
-const authRoutes = require("./routes/authRoutes");
-const carrinhoRoutes = require("./routes/carrinhoRoutes");
-const pedidosRoutes = require("./routes/pedidosRoutes");
+const produtoRoutes = require("./src/routes/produtosRoutes");
+const authRoutes = require("./src/routes/authRoutes");
+const carrinhoRoutes = require("./src/routes/carrinhoRoutes");
+const pedidosRoutes = require("./src/routes/pedidosRoutes");
 
 // Criação do servidor.
 const app = express();
@@ -76,13 +76,13 @@ app.get("/api/status", (req, res) => {
 // ROTAS
 // ======================================
 
-app.use("/api/auth", authRoutes);
+//app.use("/api/auth", authRoutes);
 
 app.use("/api/produtos", produtoRoutes);
 
-app.use("/api/carrinho", carrinhoRoutes);
+//app.use("/api/carrinho", carrinhoRoutes);
 
-app.use("/api/pedidos", pedidosRoutes);
+//app.use("/api/pedidos", pedidosRoutes);
 
 // ======================================
 // ROTA NÃO ENCONTRADA

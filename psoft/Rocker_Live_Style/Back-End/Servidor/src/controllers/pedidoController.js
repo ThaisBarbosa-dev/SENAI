@@ -1,0 +1,1 @@
+//finalização e acomanhamento do pedido, como o status de andamento e a os atributos de finalização como frete e entrega
