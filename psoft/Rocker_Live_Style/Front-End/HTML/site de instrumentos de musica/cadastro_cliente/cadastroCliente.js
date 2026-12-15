@@ -1,11 +1,6 @@
-/* =========================================================
-   ROCKLIFE STORE - LOGIN DO CLIENTE
-   Endpoint: POST http://localhost:3000/api/auth/login
-   ========================================================= */
+"use strict";
 
 (() => {
-  "use strict";
-
   const API_BASE_URL = (
     window.ROCKLIFE_API_URL || "http://localhost:3000/api"
   ).replace(/\/$/, "");
@@ -18,25 +13,31 @@
     notice: "rocklife_mensagem_loja",
   };
 
+  const TEMPO_BLOQUEIO = 15 * 60;
+
+  let bloqueadoAte = 0;
+  let intervaloContagem = null;
+
   document.addEventListener("DOMContentLoaded", iniciarLogin);
 
   function iniciarLogin() {
     const form = document.getElementById("form-login");
 
-    if (!form) {
-      console.warn("RockLife: formulário #form-login não encontrado.");
-      return;
-    }
+    if (!form) return;
 
     const campoEmail = document.getElementById("usuario");
     const campoSenha = document.getElementById("senha");
-
     const botaoEnviar = form.querySelector('button[type="submit"]');
 
     const mensagem = criarAreaMensagem(form, "mensagem-login");
 
     form.addEventListener("submit", async (evento) => {
       evento.preventDefault();
+
+      if (Date.now() < bloqueadoAte) {
+        atualizarContagem(mensagem, botaoEnviar);
+        return;
+      }
 
       ocultarMensagem(mensagem);
 
@@ -54,6 +55,8 @@
 
       bloquearBotao(botaoEnviar, "Entrando...");
 
+      let limiteAtingido = false;
+
       try {
         const resposta = await fetch(`${API_BASE_URL}/auth/login`, {
           method: "POST",
@@ -68,46 +71,116 @@
 
         const dados = await lerResposta(resposta);
 
+        // =====================================
+        // LIMITE DE TENTATIVAS EXCEDIDO
+        // =====================================
+
+        if (resposta.status === 429) {
+          limiteAtingido = true;
+
+          iniciarBloqueio(mensagem, botaoEnviar);
+
+          return;
+        }
+
         if (!resposta.ok) {
           throw new Error(
-            dados.mensagem || "Não foi possível entrar na conta.",
+            dados.mensagem || "Não foi possível entrar na conta."
           );
         }
 
         if (!dados.token || !dados.cliente) {
           throw new Error(
-            "O servidor não retornou os dados de acesso esperados.",
+            "O servidor não retornou os dados de acesso esperados."
           );
         }
 
-        // =====================================
-        // SALVAR AUTENTICAÇÃO DO CLIENTE
-        // =====================================
-
         localStorage.setItem(STORAGE.token, dados.token);
 
-        localStorage.setItem(STORAGE.cliente, JSON.stringify(dados.cliente));
-
-        // =====================================
-        // RECUPERAR PRODUTO PENDENTE
-        // =====================================
+        localStorage.setItem(
+          STORAGE.cliente,
+          JSON.stringify(dados.cliente)
+        );
 
         adicionarProdutoPendenteAoCarrinho(dados.cliente);
 
-        // =====================================
-        // ABRIR PERFIL DO CLIENTE
-        // =====================================
-
         window.location.href = "../perfil/perfil.html";
-        
+
       } catch (erro) {
         console.error("Erro no login RockLife:", erro);
 
         mostrarMensagem(mensagem, traduzirErro(erro));
+
       } finally {
-        desbloquearBotao(botaoEnviar, textoOriginal);
+        if (!limiteAtingido) {
+          desbloquearBotao(botaoEnviar, textoOriginal);
+        }
       }
     });
+  }
+
+  // =====================================
+  // INICIAR BLOQUEIO
+  // =====================================
+
+  function iniciarBloqueio(mensagem, botao) {
+    bloqueadoAte = Date.now() + TEMPO_BLOQUEIO * 1000;
+
+    if (intervaloContagem) {
+      clearInterval(intervaloContagem);
+    }
+
+    botao.disabled = true;
+
+    atualizarContagem(mensagem, botao);
+
+    intervaloContagem = setInterval(() => {
+      atualizarContagem(mensagem, botao);
+    }, 1000);
+  }
+
+  // =====================================
+  // CONTAGEM REGRESSIVA
+  // =====================================
+
+  function atualizarContagem(mensagem, botao) {
+    const restante = Math.max(
+      0,
+      Math.ceil((bloqueadoAte - Date.now()) / 1000)
+    );
+
+    if (restante <= 0) {
+      clearInterval(intervaloContagem);
+
+      intervaloContagem = null;
+      bloqueadoAte = 0;
+
+      botao.disabled = false;
+      botao.textContent = "Entrar na Conta";
+
+      mostrarMensagem(
+        mensagem,
+        "O período de espera terminou. Você já pode tentar novamente.",
+        "sucesso"
+      );
+
+      return;
+    }
+
+    const minutos = Math.floor(restante / 60);
+    const segundos = restante % 60;
+
+    const tempo = `${String(minutos).padStart(2, "0")}:${String(
+      segundos
+    ).padStart(2, "0")}`;
+
+    mostrarMensagem(
+      mensagem,
+      `Muitas tentativas de login! Aguarde ${tempo} antes de tentar novamente.`
+    );
+
+    botao.disabled = true;
+    botao.textContent = `Aguarde ${tempo}`;
   }
 
   // =====================================
@@ -122,10 +195,13 @@
 
       const lista = Array.isArray(carrinho) ? carrinho : [];
 
-      const existente = lista.find((item) => item.id === produtoPendente.id);
+      const existente = lista.find(
+        (item) => item.id === produtoPendente.id
+      );
 
       if (existente) {
-        existente.quantidade = (Number(existente.quantidade) || 0) + 1;
+        existente.quantidade =
+          (Number(existente.quantidade) || 0) + 1;
       } else {
         lista.push(produtoPendente);
       }
@@ -134,20 +210,21 @@
 
       localStorage.setItem(
         STORAGE.notice,
-        `${produtoPendente.nome} foi adicionado ao carrinho. Bem-vindo(a), ${cliente.nome_cliente}!`,
+        `${produtoPendente.nome} foi adicionado ao carrinho. Bem-vindo(a), ${cliente.nome_cliente}!`
       );
 
       localStorage.removeItem(STORAGE.pending);
+
     } else {
       localStorage.setItem(
         STORAGE.notice,
-        `Login realizado com sucesso. Bem-vindo(a), ${cliente.nome_cliente}!`,
+        `Login realizado com sucesso. Bem-vindo(a), ${cliente.nome_cliente}!`
       );
     }
   }
 
   // =====================================
-  // LER LOCALSTORAGE
+  // LOCALSTORAGE
   // =====================================
 
   function lerJSON(chave, padrao) {
@@ -155,25 +232,27 @@
       const valor = localStorage.getItem(chave);
 
       return valor ? JSON.parse(valor) : padrao;
+
     } catch {
       return padrao;
     }
   }
 
   // =====================================
-  // LER RESPOSTA DA API
+  // RESPOSTA DA API
   // =====================================
 
   async function lerResposta(resposta) {
     try {
       return await resposta.json();
+
     } catch {
       return {};
     }
   }
 
   // =====================================
-  // ÁREA DE MENSAGENS
+  // MENSAGENS
   // =====================================
 
   function criarAreaMensagem(form, id) {
@@ -185,8 +264,8 @@
       elemento.id = id;
       elemento.className = "auth-feedback";
 
-      elemento.setAttribute("role", "status");
-      elemento.setAttribute("aria-live", "polite");
+      elemento.setAttribute("role", "alert");
+      elemento.setAttribute("aria-live", "assertive");
 
       elemento.hidden = true;
 
@@ -210,7 +289,7 @@
   }
 
   // =====================================
-  // BOTÃO DE ENVIO
+  // BOTÃO
   // =====================================
 
   function bloquearBotao(botao, texto) {
@@ -228,14 +307,15 @@
   }
 
   // =====================================
-  // TRATAMENTO DE ERROS
+  // ERROS
   // =====================================
 
   function traduzirErro(erro) {
     if (erro instanceof TypeError) {
-      return "Não foi possível conectar à API. Confira se o servidor Node.js está ligado em http://localhost:3000.";
+      return "Não foi possível conectar à API. Confira se o servidor Node.js está ligado.";
     }
 
     return erro.message || "Ocorreu um erro ao entrar na conta.";
   }
+
 })();

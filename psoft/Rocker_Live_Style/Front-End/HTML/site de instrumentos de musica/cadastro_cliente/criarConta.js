@@ -133,7 +133,7 @@
         // Recupera o produto escolhido antes do cadastro.
         adicionarProdutoPendenteAoCarrinho(dados.cliente);
 
-        window.location.href = "perfil.html";
+window.location.href = "../perfil/perfil.html";
       } catch (erro) {
         console.error("Erro no cadastro RockLife:", erro);
 

@@ -1,10 +1,14 @@
+
 (() => {
   "use strict";
 
-  const API = (window.ROCKLIFE_API_URL || "http://localhost:3000/api").replace(
-    /\/$/,
-    "",
-  );
+  // ==========================================
+  // CONFIGURAÇÕES
+  // ==========================================
+
+  const API = (
+    window.ROCKLIFE_API_URL || "http://localhost:3000/api"
+  ).replace(/\/$/, "");
 
   const STORAGE = {
     token: "rocklife_token",
@@ -40,257 +44,354 @@
     },
   };
 
+  const PARCELAS_PERMITIDAS = [1, 2, 3, 6, 12];
+
+  let resumoAtual = null;
+  let checkout = {};
+
+  let processando = false;
+
+  // ==========================================
+  // INICIALIZAÇÃO
+  // ==========================================
+
   document.addEventListener("DOMContentLoaded", iniciarPagamento);
 
   async function iniciarPagamento() {
-    const parametros = new URLSearchParams(window.location.search);
+    checkout = lerJSON(STORAGE.checkout, {});
 
-    const checkout = lerJSON(STORAGE.checkout, {});
-
-    const formaPagamento =
-      parametros.get("formaPagamento") || checkout.formaPagamento || "";
-
-    const parcelas = Number(
-      parametros.get("parcelas") || checkout.parcelas || 1,
-    );
-
-    const botao = document.getElementById("btnEnviarPedido");
-
-    const aviso = document.getElementById("avisoPagamento");
-
-    let resumoAtual = null;
-
-    function lerJSON(chave, padrao) {
-      try {
-        return JSON.parse(localStorage.getItem(chave) || "null") ?? padrao;
-      } catch {
-        return padrao;
-      }
-    }
-
-    function definirTexto(id, valor) {
-      const elemento = document.getElementById(id);
-
-      if (elemento) {
-        elemento.textContent = valor;
-      }
-    }
-
-    function mostrarAviso(mensagem, erro = false) {
-      if (!aviso) return;
-
-      aviso.hidden = false;
-
-      const titulo = aviso.querySelector("strong");
-      const texto = aviso.querySelector("p");
-
-      if (titulo) {
-        titulo.textContent = erro
-          ? "Não foi possível continuar."
-          : "Pedido registrado.";
-      }
-
-      if (texto) {
-        texto.textContent = mensagem;
-      }
-    }
-
-    async function chamarAPI(caminho, opcoes = {}) {
-      const token = localStorage.getItem(STORAGE.token);
-
-      const resposta = await fetch(`${API}${caminho}`, {
-        ...opcoes,
-
-        headers: {
-          ...(opcoes.body
-            ? {
-                "Content-Type": "application/json",
-              }
-            : {}),
-
-          ...(token
-            ? {
-                Authorization: `Bearer ${token}`,
-              }
-            : {}),
-
-          ...(opcoes.headers || {}),
-        },
-      });
-
-      const dados = await resposta.json().catch(() => ({}));
-
-      if (!resposta.ok) {
-        throw new Error(dados.mensagem || "Erro ao comunicar com o servidor.");
-      }
-
-      return dados;
-    }
-
-    function prepararResumo() {
-      const painel = document.querySelector(".summary-panel");
-
-      if (!painel) return;
-
-      const linhas = [...painel.querySelectorAll(".summary-line")];
-
-      const ids = ["subtotalPagamento", "fretePagamento", "descontoPagamento"];
-
-      linhas.forEach((linha, indice) => {
-        const valor = linha.querySelector("strong");
-
-        if (valor && ids[indice]) {
-          valor.id = ids[indice];
-        }
-      });
-
-      const total = painel.querySelector(".total-line strong");
-
-      if (total) {
-        total.id = "totalPagamento";
-      }
-
-      function criarLinha(id, titulo, valor) {
-        if (document.getElementById(id)) return;
-
-        const linha = document.createElement("div");
-
-        linha.className = "summary-line";
-
-        const nome = document.createElement("span");
-        nome.textContent = titulo;
-
-        const resultado = document.createElement("strong");
-        resultado.id = id;
-        resultado.textContent = valor;
-
-        linha.append(nome, resultado);
-
-        painel.appendChild(linha);
-      }
-
-      criarLinha("cupomPagamento", "Cupom", "Nenhum");
-
-      criarLinha("cepEntregaPagamento", "CEP de entrega", "Não informado");
-
-      if (!document.getElementById("itensResumoPedido")) {
-        const titulo = document.createElement("h4");
-
-        titulo.textContent = "Produtos do pedido";
-
-        const lista = document.createElement("div");
-
-        lista.id = "itensResumoPedido";
-
-        lista.className = "payment-summary-items";
-
-        painel.prepend(lista);
-        painel.prepend(titulo);
-      }
-    }
-
-    function renderizarItens(itens) {
-      const lista = document.getElementById("itensResumoPedido");
-
-      if (!lista) return;
-
-      lista.replaceChildren();
-
-      if (!itens || itens.length === 0) {
-        const mensagem = document.createElement("p");
-
-        mensagem.textContent = "Nenhum produto encontrado.";
-
-        lista.appendChild(mensagem);
-
-        return;
-      }
-
-      for (const item of itens) {
-        const artigo = document.createElement("article");
-
-        artigo.className = "payment-order-item";
-
-        const descricao = document.createElement("div");
-
-        const nome = document.createElement("strong");
-
-        nome.textContent = item.nome;
-
-        const quantidade = document.createElement("span");
-
-        quantidade.textContent = `Quantidade: ${item.quantidade}`;
-
-        const preco = document.createElement("small");
-
-        preco.textContent = `${moeda.format(Number(item.preco))} cada`;
-
-        const total = document.createElement("strong");
-
-        total.textContent = moeda.format(
-          Number(item.preco) * Number(item.quantidade),
-        );
-
-        descricao.append(nome, quantidade, preco);
-
-        artigo.append(descricao, total);
-
-        lista.appendChild(artigo);
-      }
-    }
-
-    function renderizarResumo(resumo) {
-      resumoAtual = resumo;
-
-      definirTexto(
-        "subtotalPagamento",
-        moeda.format(Number(resumo.subtotal || 0)),
-      );
-
-      definirTexto("fretePagamento", "A combinar");
-
-      definirTexto(
-        "descontoPagamento",
-        `− ${moeda.format(Number(resumo.desconto || 0))}`,
-      );
-
-      definirTexto(
-        "cupomPagamento",
-        resumo.cupom?.codigo || checkout.codigoCupom || "Nenhum",
-      );
-
-      definirTexto(
-        "totalPagamento",
-        moeda.format(Number(resumo.totalSemFrete || 0)),
-      );
-
-      definirTexto(
-        "cepEntregaPagamento",
-        resumo.cep || checkout.cep || "Não informado",
-      );
-
-      renderizarItens(resumo.itens || []);
-    }
-
-    // PREPARAR RESUMO
     prepararResumo();
 
-    // VERIFICAR FORMA DE PAGAMENTO
+    configurarFormaPagamento();
+
+    configurarBotao();
+
+    await carregarResumo();
+  }
+
+  // ==========================================
+  // LOCAL STORAGE
+  // ==========================================
+
+  function lerJSON(chave, padrao = {}) {
+    try {
+      return JSON.parse(localStorage.getItem(chave) || "null") ?? padrao;
+    } catch {
+      return padrao;
+    }
+  }
+
+  function salvarJSON(chave, valor) {
+    localStorage.setItem(chave, JSON.stringify(valor));
+  }
+
+  // ==========================================
+  // ELEMENTOS
+  // ==========================================
+
+  function elemento(id) {
+    return document.getElementById(id);
+  }
+
+  function definirTexto(id, texto) {
+    const campo = elemento(id);
+
+    if (campo) {
+      campo.textContent = texto;
+    }
+  }
+
+  function mostrarAviso(mensagem, erro = false) {
+    const aviso = elemento("avisoPagamento");
+
+    if (!aviso) return;
+
+    aviso.hidden = false;
+
+    const titulo = aviso.querySelector("strong");
+    const texto = aviso.querySelector("p");
+
+    if (titulo) {
+      titulo.textContent = erro
+        ? "Não foi possível continuar."
+        : "Pedido registrado.";
+    }
+
+    if (texto) {
+      texto.textContent = mensagem;
+    }
+  }
+
+  function ocultarAviso() {
+    const aviso = elemento("avisoPagamento");
+
+    if (aviso) {
+      aviso.hidden = true;
+    }
+  }
+
+  // ==========================================
+  // COMUNICAÇÃO COM A API
+  // ==========================================
+
+  async function chamarAPI(caminho, opcoes = {}) {
+    const token = localStorage.getItem(STORAGE.token);
+
+    const headers = {
+      ...(opcoes.body
+        ? { "Content-Type": "application/json" }
+        : {}),
+      ...(token
+        ? { Authorization: `Bearer ${token}` }
+        : {}),
+      ...(opcoes.headers || {}),
+    };
+
+    let resposta;
+
+    try {
+      resposta = await fetch(`${API}${caminho}`, {
+        ...opcoes,
+        headers,
+      });
+    } catch {
+      throw new Error(
+        "Não foi possível conectar ao servidor. Verifique se o backend está funcionando."
+      );
+    }
+
+    const dados = await resposta.json().catch(() => ({}));
+
+    if (!resposta.ok) {
+      throw new Error(
+        dados.mensagem || "Erro ao comunicar com o servidor."
+      );
+    }
+
+    return dados;
+  }
+
+  // ==========================================
+  // RESUMO VISUAL
+  // ==========================================
+
+  function prepararResumo() {
+    const painel = document.querySelector(".summary-panel");
+
+    if (!painel) return;
+
+    const linhas = [...painel.querySelectorAll(".summary-line")];
+
+    const ids = [
+      "subtotalPagamento",
+      "fretePagamento",
+      "descontoPagamento",
+    ];
+
+    linhas.forEach((linha, indice) => {
+      const valor = linha.querySelector("strong");
+
+      if (valor && ids[indice]) {
+        valor.id = ids[indice];
+      }
+    });
+
+    const total = painel.querySelector(".total-line strong");
+
+    if (total) {
+      total.id = "totalPagamento";
+    }
+
+    criarLinhaResumo("cupomPagamento", "Cupom", "Nenhum");
+
+    criarLinhaResumo(
+      "cepEntregaPagamento",
+      "CEP de entrega",
+      "Não informado"
+    );
+
+    if (!elemento("itensResumoPedido")) {
+      const titulo = document.createElement("h4");
+
+      titulo.textContent = "Produtos do pedido";
+
+      const lista = document.createElement("div");
+
+      lista.id = "itensResumoPedido";
+
+      lista.className = "payment-summary-items";
+
+      painel.prepend(lista);
+      painel.prepend(titulo);
+    }
+  }
+
+  function criarLinhaResumo(id, titulo, valor) {
+    if (elemento(id)) return;
+
+    const painel = document.querySelector(".summary-panel");
+
+    if (!painel) return;
+
+    const linha = document.createElement("div");
+
+    linha.className = "summary-line";
+
+    const nome = document.createElement("span");
+
+    nome.textContent = titulo;
+
+    const resultado = document.createElement("strong");
+
+    resultado.id = id;
+
+    resultado.textContent = valor;
+
+    linha.append(nome, resultado);
+
+    painel.appendChild(linha);
+  }
+
+  // ==========================================
+  // RENDERIZAR PRODUTOS
+  // ==========================================
+
+  function renderizarItens(itens) {
+    const lista = elemento("itensResumoPedido");
+
+    if (!lista) return;
+
+    lista.replaceChildren();
+
+    if (!Array.isArray(itens) || itens.length === 0) {
+      const mensagem = document.createElement("p");
+
+      mensagem.textContent = "Nenhum produto encontrado.";
+
+      lista.appendChild(mensagem);
+
+      return;
+    }
+
+    itens.forEach((item) => {
+      const artigo = document.createElement("article");
+
+      artigo.className = "payment-order-item";
+
+      const descricao = document.createElement("div");
+
+      const nome = document.createElement("strong");
+
+      nome.textContent = item.nome_produto || "Produto";
+
+      const quantidade = document.createElement("span");
+
+      quantidade.textContent = `Quantidade: ${item.quantidade}`;
+
+      const preco = document.createElement("small");
+
+      preco.textContent = `${moeda.format(Number(item.preco))} cada`;
+
+      const total = document.createElement("strong");
+
+      total.textContent = moeda.format(
+        Number(item.preco) * Number(item.quantidade)
+      );
+
+      descricao.append(nome, quantidade, preco);
+
+      artigo.append(descricao, total);
+
+      lista.appendChild(artigo);
+    });
+  }
+
+  // ==========================================
+  // RENDERIZAR RESUMO FINANCEIRO
+  // ==========================================
+
+  function renderizarResumo(resumo) {
+    if (!resumo || !Array.isArray(resumo.itens)) {
+      throw new Error("O servidor retornou um resumo inválido.");
+    }
+
+    resumoAtual = resumo;
+
+    definirTexto(
+      "subtotalPagamento",
+      moeda.format(Number(resumo.subtotal || 0))
+    );
+
+    definirTexto(
+      "descontoPagamento",
+      `− ${moeda.format(Number(resumo.desconto || 0))}`
+    );
+
+    definirTexto(
+      "fretePagamento",
+      resumo.frete === null || resumo.frete === undefined
+        ? "A calcular"
+        : moeda.format(Number(resumo.frete))
+    );
+
+    definirTexto(
+      "totalPagamento",
+      moeda.format(Number(resumo.total || 0))
+    );
+
+    definirTexto(
+      "cupomPagamento",
+      checkout.codigoCupom || "Nenhum"
+    );
+
+    definirTexto(
+      "cepEntregaPagamento",
+      checkout.cep || "Não informado"
+    );
+
+    renderizarItens(resumo.itens);
+  }
+
+  // ==========================================
+  // FORMA DE PAGAMENTO
+  // ==========================================
+
+  function configurarFormaPagamento() {
+    const parametros = new URLSearchParams(window.location.search);
+
+    const formaPagamento =
+      parametros.get("formaPagamento") ||
+      checkout.formaPagamento ||
+      "";
+
+    const parcelas = Number(
+      parametros.get("parcelas") ||
+      checkout.parcelas ||
+      1
+    );
+
+    checkout.formaPagamento = formaPagamento;
+    checkout.parcelas = parcelas;
+
+    salvarJSON(STORAGE.checkout, checkout);
+
     const forma = formas[formaPagamento];
 
     if (!forma) {
       mostrarAviso(
         "Volte ao carrinho e selecione uma forma de pagamento.",
-        true,
+        true
       );
 
-      if (botao) botao.disabled = true;
+      desabilitarBotao();
 
-      return;
+      return false;
     }
 
     definirTexto("iconePagamento", forma.icone);
+
     definirTexto("tituloFormaPagamento", forma.titulo);
+
     definirTexto("statusPagamento", "Selecionado");
 
     definirTexto("descricaoFormaPagamento", forma.descricao);
@@ -299,16 +400,23 @@
       "detalhePagamento",
       formaPagamento === "cartao-credito"
         ? `${parcelas} parcela(s)`
-        : "Pagamento à vista.",
+        : "Pagamento à vista."
     );
 
-    // MOSTRAR PAINEL CORRETO
     document.querySelectorAll(".payment-info-panel").forEach((painel) => {
       painel.hidden = painel.id !== forma.painel;
     });
 
     if (formaPagamento === "cartao-credito") {
-      const resultado = document.getElementById("resultadoParcelamento");
+      if (!PARCELAS_PERMITIDAS.includes(parcelas)) {
+        mostrarAviso("Quantidade de parcelas inválida.", true);
+
+        desabilitarBotao();
+
+        return false;
+      }
+
+      const resultado = elemento("resultadoParcelamento");
 
       if (resultado) {
         resultado.hidden = false;
@@ -316,58 +424,121 @@
 
       definirTexto(
         "quantidadeParcelas",
-        `${parcelas} parcela(s) selecionada(s)`,
+        `${parcelas} parcela(s) selecionada(s)`
       );
     }
 
-    // VERIFICAR LOGIN
-    if (!localStorage.getItem(STORAGE.token)) {
+    return true;
+  }
+
+  // ==========================================
+  // CARREGAR RESUMO DO BACKEND
+  // ==========================================
+
+  async function carregarResumo() {
+    const token = localStorage.getItem(STORAGE.token);
+
+    if (!token) {
       mostrarAviso("Entre na sua conta para continuar.", true);
 
-      if (botao) botao.disabled = true;
+      desabilitarBotao();
 
       return;
     }
 
-    if (
-      formaPagamento === "cartao-credito" &&
-      ![1, 2, 3, 6, 12].includes(parcelas)
-    ) {
-      mostrarAviso("Quantidade de parcelas inválida.", true);
-
-      if (botao) botao.disabled = true;
+    if (!checkout.formaPagamento) {
+      desabilitarBotao();
 
       return;
     }
 
-    // BUSCAR RESUMO NO BANCO
+    const botao = elemento("btnEnviarPedido");
+
+    if (botao) {
+      botao.disabled = true;
+      botao.textContent = "Carregando pedido...";
+    }
+
     try {
       const resposta = await chamarAPI("/pedidos/resumo", {
         method: "POST",
 
         body: JSON.stringify({
           codigoCupom: checkout.codigoCupom || "",
-
-          cep: checkout.cep || "",
         }),
       });
 
       renderizarResumo(resposta.resumo);
 
-      if (aviso) {
-        aviso.hidden = true;
+      if (!resumoAtual.itens.length) {
+        throw new Error("Seu carrinho está vazio.");
+      }
+
+      ocultarAviso();
+
+      if (botao) {
+        botao.disabled = false;
+
+        botao.innerHTML =
+          'Confirmar e enviar pedido <span aria-hidden="true">→</span>';
       }
     } catch (erro) {
       mostrarAviso(erro.message, true);
 
-      if (botao) botao.disabled = true;
+      desabilitarBotao();
+    }
+  }
 
-      return;
+  // ==========================================
+  // VALIDAR DADOS DO CHECKOUT
+  // ==========================================
+
+  function validarCheckout() {
+    if (!resumoAtual || !resumoAtual.itens?.length) {
+      throw new Error("Não existem produtos para finalizar.");
     }
 
-    // REGISTRAR PEDIDO
-    botao?.addEventListener("click", async () => {
-      if (!resumoAtual || botao.disabled) return;
+    if (!checkout.formaPagamento) {
+      throw new Error("Selecione uma forma de pagamento.");
+    }
+
+    if (
+      checkout.formaPagamento === "cartao-credito" &&
+      !PARCELAS_PERMITIDAS.includes(Number(checkout.parcelas))
+    ) {
+      throw new Error("Selecione uma quantidade válida de parcelas.");
+    }
+
+    if (!checkout.idLogistica) {
+      throw new Error(
+        "Selecione uma modalidade de entrega no carrinho."
+      );
+    }
+
+    return true;
+  }
+
+  // ==========================================
+  // REGISTRAR PEDIDO
+  // ==========================================
+
+  function configurarBotao() {
+    const botao = elemento("btnEnviarPedido");
+
+    if (!botao) return;
+
+    botao.addEventListener("click", registrarPedido);
+  }
+
+  async function registrarPedido() {
+    const botao = elemento("btnEnviarPedido");
+
+    if (processando || !botao) return;
+
+    try {
+      validarCheckout();
+
+      processando = true;
 
       const textoOriginal = botao.textContent;
 
@@ -375,40 +546,69 @@
 
       botao.textContent = "Registrando pedido...";
 
-      try {
-        const resposta = await chamarAPI("/pedidos", {
-          method: "POST",
+      ocultarAviso();
 
-          body: JSON.stringify({
-            formaPagamento,
+      const resposta = await chamarAPI("/pedidos", {
+        method: "POST",
 
-            parcelas: formaPagamento === "cartao-credito" ? parcelas : 1,
+        body: JSON.stringify({
+          formaPagamento: checkout.formaPagamento,
 
-            codigoCupom: checkout.codigoCupom || "",
+          parcelas:
+            checkout.formaPagamento === "cartao-credito"
+              ? Number(checkout.parcelas)
+              : 1,
 
-            cep: checkout.cep || "",
-          }),
-        });
+          codigoCupom: checkout.codigoCupom || "",
 
-        // LIMPAR CARRINHO APÓS REGISTRO
-        localStorage.removeItem(STORAGE.carrinho);
+          cep: checkout.cep || "",
 
-        localStorage.removeItem(STORAGE.checkout);
+          id_logistica: Number(checkout.idLogistica),
+        }),
+      });
 
-        definirTexto("statusPagamento", "Pedido registrado");
-
-        botao.hidden = true;
-
-        mostrarAviso(
-          `Pedido #${resposta.pedido.id_venda} registrado com sucesso. O frete será combinado. Nenhuma cobrança foi realizada nesta etapa.`,
+      if (!resposta.pedido?.id_venda) {
+        throw new Error(
+          "O servidor não confirmou o registro do pedido."
         );
-      } catch (erro) {
-        mostrarAviso(erro.message, true);
-
-        botao.disabled = false;
-
-        botao.textContent = textoOriginal;
       }
-    });
+
+      // O backend já limpa o carrinho no MySQL.
+      localStorage.removeItem(STORAGE.carrinho);
+
+      localStorage.removeItem(STORAGE.checkout);
+
+      definirTexto("statusPagamento", "Pedido registrado");
+
+      botao.hidden = true;
+
+      mostrarAviso(
+        `Pedido #${resposta.pedido.id_venda} registrado com sucesso. ` +
+        `Total: ${moeda.format(Number(resposta.pedido.total))}. ` +
+        `Status do pagamento: ${resposta.pedido.status_pagamento}. ` +
+        `O pagamento ainda precisa ser confirmado pelo provedor.`
+      );
+
+    } catch (erro) {
+      mostrarAviso(erro.message, true);
+
+      botao.disabled = false;
+
+    } finally {
+      processando = false;
+    }
   }
+
+  // ==========================================
+  // DESABILITAR BOTÃO
+  // ==========================================
+
+  function desabilitarBotao() {
+    const botao = elemento("btnEnviarPedido");
+
+    if (botao) {
+      botao.disabled = true;
+    }
+  }
+
 })();
