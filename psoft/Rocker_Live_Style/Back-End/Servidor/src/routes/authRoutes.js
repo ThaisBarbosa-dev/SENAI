@@ -1,12 +1,51 @@
+"use strict";
+
 const express = require("express");
+
 const AuthController = require("../controllers/authController");
+
+const {
+    autenticar
+} = require("../middleware/auth");
+
+const {
+    limitarLogin,
+    limitarCadastro
+} = require("../middleware/rateLimit");
 
 const router = express.Router();
 
-// Rota para cadastrar um cliente
-router.post("/registrar", AuthController.registrar);
+// ========================================
+// CADASTRAR CLIENTE
+// POST /api/auth/registrar
+// ========================================
 
-// Rota para fazer login
-router.post("/login", AuthController.login);
+router.post(
+    "/registrar",
+    limitarCadastro,
+    AuthController.registrar
+);
+
+// ========================================
+// LOGIN
+// POST /api/auth/login
+// ========================================
+
+router.post(
+    "/login",
+    limitarLogin,
+    AuthController.login
+);
+
+// ========================================
+// CONSULTAR PERFIL
+// GET /api/auth/perfil
+// ========================================
+
+router.get(
+    "/perfil",
+    autenticar,
+    AuthController.perfil
+);
 
 module.exports = router;

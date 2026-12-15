@@ -1,132 +1,210 @@
-//administração e consultas de registros de vendas
+"use strict";
 
-const { pool } = require("../config/database");
+const VendaModel = require("../models/vendaModel");
+
+function validarId(valor) {
+    const id = Number(valor);
+
+    return Number.isSafeInteger(id) && id > 0
+        ? id
+        : null;
+}
+
+function obterIdCliente(req) {
+    return validarId(req.cliente?.id_cliente);
+}
+
+function validarTexto(valor, limite = 30) {
+    return (
+        typeof valor === "string" &&
+        valor.trim().length > 0 &&
+        valor.trim().length <= limite
+    );
+}
+
+function validarData(valor) {
+    if (typeof valor !== "string" || !valor.trim()) {
+        return false;
+    }
+
+    const data = new Date(valor);
+
+    return !Number.isNaN(data.getTime());
+}
 
 const VendaController = {
-  async listar(req, res, next) {
-    try {
-      const [resultado] = await pool.execute(
-        `SELECT v.id_venda, v.id_cliente, c.nome_cliente,
-                v.id_logistica, l.tipo_entrega, v.forma_pagamento,
-                v.data_venda, v.data_entrega, v.cep_entrega, v.parcelas,
-                v.subtotal, v.desconto, v.frete, v.total, v.status_pedido
-         FROM vendas v
-         INNER JOIN clientes c ON c.id_cliente = v.id_cliente
-         INNER JOIN logistica l ON l.id_logistica = v.id_logistica
-         ORDER BY v.data_venda DESC`
-      );
 
-      return res.json(resultado);
-    } catch (e) {
-      return next(e);
-    }
-  },
+    // GET: LISTAR TODAS AS VENDAS
+    // IMPORTANTE: proteger a rota com middleware de administrador.
+    async listar(req, res, next) {
+        try {
+            const vendas = await VendaModel.listarTodas();
 
-  async listarMinhas(req, res, next) {
-    try {
-      const [resultado] = await pool.execute(
-        `SELECT id_venda, forma_pagamento, data_venda, data_entrega,
-                cep_entrega, parcelas, subtotal, desconto, frete,
-                total, status_pedido
-         FROM vendas
-         WHERE id_cliente = ?
-         ORDER BY data_venda DESC`,
-        [req.cliente.id_cliente]
-      );
+            return res.status(200).json({
+                mensagem: "Vendas encontradas.",
+                dados: vendas
+            });
 
-      return res.json(resultado);
-    } catch (e) {
-      return next(e);
-    }
-  },
+        } catch (erro) {
+            return next(erro);
+        }
+    },
 
-  async buscarPorId(req, res, next) {
-    try {
-      const id = Number(req.params.id);
+    // GET: BUSCAR VENDA PELO ID
+    // A rota deve exigir autenticação e autorização adequada.
+    async buscarPorId(req, res, next) {
+        try {
+            const id = validarId(req.params.id);
 
-      if (!Number.isInteger(id) || id < 1)
-        return res.status(400).json({ mensagem: "ID inválido." });
+            if (!id) {
+                return res.status(400).json({
+                    mensagem: "ID da venda inválido."
+                });
+            }
 
-      const [resultado] = await pool.execute(
-        `SELECT v.*, l.tipo_entrega, l.valor_frete,
-                c.nome_cliente, c.email
-         FROM vendas v
-         INNER JOIN logistica l ON l.id_logistica = v.id_logistica
-         INNER JOIN clientes c ON c.id_cliente = v.id_cliente
-         WHERE v.id_venda = ?`,
-        [id]
-      );
+            const venda = await VendaModel.buscarPorId(id);
 
-      if (!resultado.length)
-        return res.status(404).json({ mensagem: "Venda não encontrada." });
+            if (!venda) {
+                return res.status(404).json({
+                    mensagem: "Venda não encontrada."
+                });
+            }
 
-      if (
-        req.cliente &&
-        req.cliente.tipo_usuario !== "admin" &&
-        Number(resultado[0].id_cliente) !== Number(req.cliente.id_cliente)
-      ) {
-        return res.status(403).json({
-          mensagem: "Você não tem acesso a esta venda."
+            return res.status(200).json({
+                mensagem: "Venda encontrada.",
+                dados: venda
+            });
+
+        } catch (erro) {
+            return next(erro);
+        }
+    },
+
+    // GET: LISTAR VENDAS DO CLIENTE AUTENTICADO
+    async listarPorCliente(req, res, next) {
+        try {
+            const idCliente = obterIdCliente(req);
+
+            if (!idCliente) {
+                return res.status(401).json({
+                    mensagem: "Cliente não autenticado."
+                });
+            }
+
+            const vendas = await VendaModel.listarPorCliente(
+                idCliente
+            );
+
+            return res.status(200).json({
+                mensagem: "Vendas do cliente encontradas.",
+                dados: vendas
+            });
+
+        } catch (erro) {
+            return next(erro);
+        }
+    },
+
+    // POST: CRIAÇÃO DE VENDA
+    // A criação deve ser realizada pelo PedidoController.
+    async criar(req, res) {
+        return res.status(409).json({
+            mensagem:
+                "Utilize a finalização de pedido para criar uma venda. Os valores devem ser calculados pelo servidor."
         });
-      }
+    },
 
-      const [itens] = await pool.execute(
-        `SELECT iv.id_item, iv.id_produto, p.nome_produto,
-                iv.quantidade, iv.preco_unitario
-         FROM itens_venda iv
-         INNER JOIN produtos p ON p.id_produto = iv.id_produto
-         WHERE iv.id_venda = ?`,
-        [id]
-      );
+    // PATCH: ATUALIZAR STATUS DA VENDA
+    // Proteger a rota com middleware de administrador.
+    async atualizarStatus(req, res, next) {
+        try {
+            const id = validarId(req.params.id);
+            const { status_pedido } = req.body;
 
-      return res.json({ ...resultado[0], itens });
-    } catch (e) {
-      return next(e);
-    }
-  },
+            if (!id) {
+                return res.status(400).json({
+                    mensagem: "ID da venda inválido."
+                });
+            }
 
-  async atualizarStatus(req, res, next) {
-    try {
-      const id = Number(req.params.id);
-      const status = String(req.body.status_pedido || "").trim();
+            if (!validarTexto(status_pedido, 30)) {
+                return res.status(400).json({
+                    mensagem: "Informe um status válido com até 30 caracteres."
+                });
+            }
 
-      const permitidos = new Set([
-        "aguardando_pagamento",
-        "pagamento_aprovado",
-        "em_preparacao",
-        "em_personalizacao",
-        "enviado",
-        "em_transito",
-        "saiu_para_entrega",
-        "entregue",
-        "cancelado"
-      ]);
+            const venda = await VendaModel.buscarPorId(id);
 
-      if (!Number.isInteger(id) || id < 1 || !permitidos.has(status))
-        return res.status(400).json({
-          mensagem: "ID ou status inválido."
+            if (!venda) {
+                return res.status(404).json({
+                    mensagem: "Venda não encontrada."
+                });
+            }
+
+            await VendaModel.atualizarStatus(
+                id,
+                status_pedido.trim()
+            );
+
+            return res.status(200).json({
+                mensagem: "Status da venda atualizado com sucesso."
+            });
+
+        } catch (erro) {
+            return next(erro);
+        }
+    },
+
+    // PATCH: ATUALIZAR DATA DE ENTREGA
+    // Proteger a rota com middleware de administrador.
+    async atualizarDataEntrega(req, res, next) {
+        try {
+            const id = validarId(req.params.id);
+            const { data_entrega } = req.body;
+
+            if (!id) {
+                return res.status(400).json({
+                    mensagem: "ID da venda inválido."
+                });
+            }
+
+            if (!validarData(data_entrega)) {
+                return res.status(400).json({
+                    mensagem: "Informe uma data de entrega válida."
+                });
+            }
+
+            const venda = await VendaModel.buscarPorId(id);
+
+            if (!venda) {
+                return res.status(404).json({
+                    mensagem: "Venda não encontrada."
+                });
+            }
+
+            await VendaModel.atualizarDataEntrega(
+                id,
+                data_entrega
+            );
+
+            return res.status(200).json({
+                mensagem: "Data de entrega atualizada com sucesso."
+            });
+
+        } catch (erro) {
+            return next(erro);
+        }
+    },
+
+    // DELETE: EXCLUIR VENDA
+    // Não permitir exclusão pelo fluxo normal da loja.
+    async excluir(req, res) {
+        return res.status(409).json({
+            mensagem:
+                "Vendas são registros financeiros e devem ser preservadas. Utilize o cancelamento do pedido quando necessário."
         });
-
-      const [resultado] = await pool.execute(
-        "UPDATE vendas SET status_pedido = ? WHERE id_venda = ?",
-        [status, id]
-      );
-
-      if (!resultado.affectedRows) {
-        const [existente] = await pool.execute(
-          "SELECT id_venda FROM vendas WHERE id_venda = ?",
-          [id]
-        );
-
-        if (!existente.length)
-          return res.status(404).json({ mensagem: "Venda não encontrada." });
-      }
-
-      return res.json({ mensagem: "Status do pedido atualizado." });
-    } catch (e) {
-      return next(e);
     }
-  }
+
 };
 
 module.exports = VendaController;

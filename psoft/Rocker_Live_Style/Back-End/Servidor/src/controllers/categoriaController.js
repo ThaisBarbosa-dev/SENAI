@@ -1,127 +1,156 @@
 
-const { pool } = require("../config/database");
+"use strict";
+
+const CategoriaModel = require("../models/categoriaModel");
 
 const CategoriaController = {
-  async listar(req, res, next) {
-    try {
-      const [rows] = await pool.execute(
-        "SELECT id_categoria, nome_categoria FROM categorias ORDER BY nome_categoria"
-      );
-      return res.json(rows);
-    } catch (e) {
-      return next(e);
+
+    // GET: LISTAR TODAS AS CATEGORIAS
+    async listar(req, res, next) {
+        try {
+            const categorias = await CategoriaModel.listar();
+
+            return res.status(200).json({
+                mensagem: "Categorias encontradas.",
+                dados: categorias
+            });
+
+        } catch (erro) {
+            return next(erro);
+        }
+    },
+
+    // GET: BUSCAR CATEGORIA PELO ID
+    async buscarPorId(req, res, next) {
+        try {
+            const id = Number(req.params.id);
+
+            if (!Number.isInteger(id) || id <= 0) {
+                return res.status(400).json({
+                    mensagem: "ID da categoria inválido."
+                });
+            }
+
+            const categoria = await CategoriaModel.buscarPorId(id);
+
+            if (!categoria) {
+                return res.status(404).json({
+                    mensagem: "Categoria não encontrada."
+                });
+            }
+
+            return res.status(200).json({
+                mensagem: "Categoria encontrada.",
+                dados: categoria
+            });
+
+        } catch (erro) {
+            return next(erro);
+        }
+    },
+
+    // POST: CADASTRAR CATEGORIA
+    async criar(req, res, next) {
+        try {
+            const { nome_categoria } = req.body || {};
+
+            const nome = typeof nome_categoria === "string"
+                ? nome_categoria.trim()
+                : "";
+
+            if (!nome) {
+                return res.status(400).json({
+                    mensagem: "Informe o nome da categoria."
+                });
+            }
+
+            const id = await CategoriaModel.criar({
+                nome_categoria: nome
+            });
+
+            return res.status(201).json({
+                mensagem: "Categoria cadastrada com sucesso.",
+                id_categoria: id
+            });
+
+        } catch (erro) {
+            return next(erro);
+        }
+    },
+
+    // PUT: ATUALIZAR CATEGORIA
+    async atualizar(req, res, next) {
+        try {
+            const id = Number(req.params.id);
+
+            if (!Number.isInteger(id) || id <= 0) {
+                return res.status(400).json({
+                    mensagem: "ID da categoria inválido."
+                });
+            }
+
+            const { nome_categoria } = req.body || {};
+
+            const nome = typeof nome_categoria === "string"
+                ? nome_categoria.trim()
+                : "";
+
+            if (!nome) {
+                return res.status(400).json({
+                    mensagem: "Informe o nome da categoria."
+                });
+            }
+
+            const categoriaExistente =
+                await CategoriaModel.buscarPorId(id);
+
+            if (!categoriaExistente) {
+                return res.status(404).json({
+                    mensagem: "Categoria não encontrada."
+                });
+            }
+
+            await CategoriaModel.atualizar(id, {
+                nome_categoria: nome
+            });
+
+            return res.status(200).json({
+                mensagem: "Categoria atualizada com sucesso."
+            });
+
+        } catch (erro) {
+            return next(erro);
+        }
+    },
+
+    // DELETE: EXCLUIR CATEGORIA
+    async excluir(req, res, next) {
+        try {
+            const id = Number(req.params.id);
+
+            if (!Number.isInteger(id) || id <= 0) {
+                return res.status(400).json({
+                    mensagem: "ID da categoria inválido."
+                });
+            }
+
+            const resultado = await CategoriaModel.excluir(id);
+
+            if (resultado === 0) {
+                return res.status(404).json({
+                    mensagem: "Categoria não encontrada."
+                });
+            }
+
+            return res.status(200).json({
+                mensagem: "Categoria excluída com sucesso."
+            });
+
+        } catch (erro) {
+            return next(erro);
+        }
     }
-  },
 
-  async buscarPorId(req, res, next) {
-    try {
-      const id = Number(req.params.id);
-
-      if (!Number.isInteger(id) || id < 1)
-        return res.status(400).json({ mensagem: "ID inválido." });
-
-      const [rows] = await pool.execute(
-        "SELECT id_categoria, nome_categoria FROM categorias WHERE id_categoria = ?",
-        [id]
-      );
-
-      if (!rows.length)
-        return res.status(404).json({ mensagem: "Categoria não encontrada." });
-
-      return res.json(rows[0]);
-    } catch (e) {
-      return next(e);
-    }
-  },
-
-  async criar(req, res, next) {
-    try {
-      const nome = String(req.body.nome_categoria || "").trim();
-
-      if (!nome || nome.length > 50)
-        return res.status(400).json({
-          mensagem: "Informe um nome de categoria com até 50 caracteres."
-        });
-
-      const [resultado] = await pool.execute(
-        "INSERT INTO categorias (nome_categoria) VALUES (?)",
-        [nome]
-      );
-
-      return res.status(201).json({
-        mensagem: "Categoria criada.",
-        id_categoria: resultado.insertId,
-        nome_categoria: nome
-      });
-    } catch (e) {
-      if (e.code === "ER_DUP_ENTRY")
-        return res.status(409).json({ mensagem: "Essa categoria já existe." });
-
-      return next(e);
-    }
-  },
-
-  async atualizar(req, res, next) {
-    try {
-      const id = Number(req.params.id);
-      const nome = String(req.body.nome_categoria || "").trim();
-
-      if (!Number.isInteger(id) || id < 1 || !nome || nome.length > 50)
-        return res.status(400).json({ mensagem: "ID ou nome inválido." });
-
-      const [resultado] = await pool.execute(
-        "UPDATE categorias SET nome_categoria = ? WHERE id_categoria = ?",
-        [nome, id]
-      );
-
-      if (!resultado.affectedRows) {
-        const [existente] = await pool.execute(
-          "SELECT id_categoria FROM categorias WHERE id_categoria = ?",
-          [id]
-        );
-
-        if (!existente.length)
-          return res.status(404).json({ mensagem: "Categoria não encontrada." });
-      }
-
-      return res.json({ mensagem: "Categoria atualizada." });
-    } catch (e) {
-      if (e.code === "ER_DUP_ENTRY")
-        return res.status(409).json({ mensagem: "Essa categoria já existe." });
-
-      return next(e);
-    }
-  },
-
-  async excluir(req, res, next) {
-    try {
-      const id = Number(req.params.id);
-
-      if (!Number.isInteger(id) || id < 1)
-        return res.status(400).json({ mensagem: "ID inválido." });
-
-      const [resultado] = await pool.execute(
-        "DELETE FROM categorias WHERE id_categoria = ?",
-        [id]
-      );
-
-      if (!resultado.affectedRows)
-        return res.status(404).json({ mensagem: "Categoria não encontrada." });
-
-      return res.json({ mensagem: "Categoria excluída." });
-    } catch (e) {
-      if (
-        e.code === "ER_ROW_IS_REFERENCED_2" ||
-        e.code === "ER_ROW_IS_REFERENCED"
-      ) {
-        return res.status(409).json({
-          mensagem: "Não é possível excluir uma categoria vinculada a produtos."
-        });
-      }
-
-      return next(e);
-    }
-  }
 };
 
 module.exports = CategoriaController;

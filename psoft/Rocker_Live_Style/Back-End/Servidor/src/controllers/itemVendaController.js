@@ -1,57 +1,83 @@
+"use strict";
 
-const { pool } = require("../config/database");
+const ItemVendaModel = require("../models/itemVendaModel");
+
+function validarId(valor) {
+    if (
+        typeof valor !== "string" &&
+        typeof valor !== "number"
+    ) {
+        return null;
+    }
+
+    const texto = String(valor).trim();
+
+    if (!/^[1-9]\d*$/.test(texto)) {
+        return null;
+    }
+
+    const id = Number(texto);
+
+    return Number.isSafeInteger(id) ? id : null;
+}
 
 const ItemVendaController = {
-  async listarPorVenda(req, res, next) {
-    try {
-      const id = Number(req.params.idVenda);
 
-      if (!Number.isInteger(id) || id < 1)
-        return res.status(400).json({
-          mensagem: "ID da venda inválido."
-        });
+    // GET: LISTAR ITENS DE UMA VENDA
+    async listarPorVenda(req, res, next) {
+        try {
+            const idVenda = validarId(req.params.idVenda);
 
-      const [resultado] = await pool.execute(
-        `SELECT iv.id_item, iv.id_venda, iv.id_produto,
-                p.nome_produto, iv.quantidade, iv.preco_unitario,
-                (iv.quantidade * iv.preco_unitario) AS total_item
-         FROM itens_venda iv
-         INNER JOIN produtos p ON p.id_produto = iv.id_produto
-         WHERE iv.id_venda = ?
-         ORDER BY iv.id_item`,
-        [id]
-      );
+            if (!idVenda) {
+                return res.status(400).json({
+                    mensagem: "ID da venda inválido."
+                });
+            }
 
-      return res.json(resultado);
-    } catch (e) {
-      return next(e);
+            const itens = await ItemVendaModel.listarPorVenda(idVenda);
+
+            return res.status(200).json({
+                mensagem: itens.length
+                    ? "Itens da venda encontrados."
+                    : "Nenhum item encontrado para esta venda.",
+                dados: itens
+            });
+
+        } catch (erro) {
+            return next(erro);
+        }
+    },
+
+
+    // GET: BUSCAR ITEM PELO ID
+    async buscarPorId(req, res, next) {
+        try {
+            const id = validarId(req.params.id);
+
+            if (!id) {
+                return res.status(400).json({
+                    mensagem: "ID do item inválido."
+                });
+            }
+
+            const item = await ItemVendaModel.buscarPorId(id);
+
+            if (!item) {
+                return res.status(404).json({
+                    mensagem: "Item da venda não encontrado."
+                });
+            }
+
+            return res.status(200).json({
+                mensagem: "Item da venda encontrado.",
+                dados: item
+            });
+
+        } catch (erro) {
+            return next(erro);
+        }
     }
-  },
 
-  async buscarPorId(req, res, next) {
-    try {
-      const id = Number(req.params.id);
-
-      if (!Number.isInteger(id) || id < 1)
-        return res.status(400).json({ mensagem: "ID inválido." });
-
-      const [resultado] = await pool.execute(
-        `SELECT id_item, id_venda, id_produto, quantidade, preco_unitario
-         FROM itens_venda
-         WHERE id_item = ?`,
-        [id]
-      );
-
-      if (!resultado.length)
-        return res.status(404).json({
-          mensagem: "Item da venda não encontrado."
-        });
-
-      return res.json(resultado[0]);
-    } catch (e) {
-      return next(e);
-    }
-  }
 };
 
 module.exports = ItemVendaController;

@@ -1,206 +1,275 @@
+"use strict";
 
 const { pool } = require("../config/database");
+const CarrinhoModel = require("../models/carrinhoModel");
 
 const MAX_QUANTIDADE = 99;
 
+// Verifica se o ID é um número inteiro positivo
 function inteiroPositivo(valor) {
   const numero = Number(valor);
+
   return Number.isInteger(numero) && numero > 0 ? numero : null;
 }
 
-async function listarItens(idCliente, executor = pool) {
-  const [itens] = await executor.execute(
-    `SELECT c.id_carrinho, p.id_produto, p.nome_produto,
-            p.preco, p.estoque, c.quantidade, cat.nome_categoria
-     FROM carrinho c
-     INNER JOIN produtos p ON p.id_produto = c.id_produto
-     INNER JOIN categorias cat ON cat.id_categoria = p.id_categoria
-     WHERE c.id_cliente = ?
-     ORDER BY c.adicionado_em DESC, c.id_carrinho DESC`,
-    [idCliente]
-  );
-
-  return itens;
+// Obtém o ID do cliente autenticado
+function obterIdCliente(req) {
+  return inteiroPositivo(req.cliente?.id_cliente);
 }
 
 const CarrinhoController = {
+  // GET: LISTAR CARRINHO
   async listar(req, res, next) {
     try {
-      return res.json(await listarItens(req.cliente.id_cliente));
-    } catch (e) {
-      return next(e);
+      const idCliente = obterIdCliente(req);
+
+      if (!idCliente) {
+        return res.status(401).json({
+          mensagem: "Cliente não autenticado.",
+        });
+      }
+
+      const itens = await CarrinhoModel.listarPorCliente(idCliente);
+
+      return res.status(200).json({
+        mensagem: "Carrinho consultado com sucesso.",
+        dados: itens,
+      });
+    } catch (erro) {
+      return next(erro);
     }
   },
 
+  // GET: RESUMO DO CARRINHO
   async resumo(req, res, next) {
     try {
-      const itens = await listarItens(req.cliente.id_cliente);
+      const idCliente = obterIdCliente(req);
 
-      const subtotal = Math.round(
-        itens.reduce(
-          (soma, item) => soma + Number(item.preco) * Number(item.quantidade),
-          0
-        ) * 100
-      ) / 100;
+      if (!idCliente) {
+        return res.status(401).json({
+          mensagem: "Cliente não autenticado.",
+        });
+      }
 
-      return res.json({
+      const itens = await CarrinhoModel.listarPorCliente(idCliente);
+
+      const subtotal = Number(
+        itens
+          .reduce((soma, item) => {
+            return soma + Number(item.preco) * Number(item.quantidade);
+          }, 0)
+          .toFixed(2),
+      );
+
+      return res.status(200).json({
+        mensagem: "Resumo do carrinho calculado.",
         resumo: {
           itens,
+          quantidadeItens: itens.reduce(
+            (soma, item) => soma + Number(item.quantidade),
+            0,
+          ),
           subtotal,
           desconto: 0,
           frete: 0,
-          total: subtotal
-        }
+          total: subtotal,
+        },
       });
-    } catch (e) {
-      return next(e);
+    } catch (erro) {
+      return next(erro);
     }
   },
 
+  // POST: ADICIONAR PRODUTO AO CARRINHO
   async adicionar(req, res, next) {
     return salvar(req, res, next, "somar");
   },
 
+  // PUT/PATCH: ATUALIZAR QUANTIDADE
   async atualizarQuantidade(req, res, next) {
     return salvar(req, res, next, "definir");
   },
 
+  // DELETE: REMOVER UM PRODUTO DO CARRINHO
   async remover(req, res, next) {
     try {
-      const id = inteiroPositivo(req.params.idProduto);
+      const idCliente = obterIdCliente(req);
+      const idProduto = inteiroPositivo(req.params.idProduto);
 
-      if (!id)
+      if (!idCliente) {
+        return res.status(401).json({
+          mensagem: "Cliente não autenticado.",
+        });
+      }
+
+      if (!idProduto) {
         return res.status(400).json({
-          mensagem: "ID do produto inválido."
+          mensagem: "ID do produto inválido.",
         });
+      }
 
-      const [resultado] = await pool.execute(
-        "DELETE FROM carrinho WHERE id_cliente = ? AND id_produto = ?",
-        [req.cliente.id_cliente, id]
-      );
+      const item = await CarrinhoModel.buscarPorProduto(idCliente, idProduto);
 
-      if (!resultado.affectedRows)
+      if (!item) {
         return res.status(404).json({
-          mensagem: "Produto não encontrado no carrinho."
+          mensagem: "Produto não encontrado no carrinho.",
         });
+      }
 
-      return res.json({ mensagem: "Produto removido do carrinho." });
-    } catch (e) {
-      return next(e);
+      await CarrinhoModel.remover(idCliente, item.id_carrinho);
+
+      return res.status(200).json({
+        mensagem: "Produto removido do carrinho.",
+      });
+    } catch (erro) {
+      return next(erro);
     }
   },
 
+  // DELETE: ESVAZIAR CARRINHO
   async esvaziar(req, res, next) {
     try {
-      const [resultado] = await pool.execute(
-        "DELETE FROM carrinho WHERE id_cliente = ?",
-        [req.cliente.id_cliente]
-      );
+      const idCliente = obterIdCliente(req);
 
-      return res.json({
+      if (!idCliente) {
+        return res.status(401).json({
+          mensagem: "Cliente não autenticado.",
+        });
+      }
+
+      const quantidadeRemovida = await CarrinhoModel.limpar(idCliente);
+
+      return res.status(200).json({
         mensagem: "Carrinho esvaziado.",
-        itensRemovidos: resultado.affectedRows
+        itensRemovidos: quantidadeRemovida,
       });
-    } catch (e) {
-      return next(e);
+    } catch (erro) {
+      return next(erro);
     }
-  }
+  },
 };
 
+// Função interna para adicionar ou atualizar produtos
 async function salvar(req, res, next, modo) {
+  const idCliente = obterIdCliente(req);
+
+  if (!idCliente) {
+    return res.status(401).json({
+      mensagem: "Cliente não autenticado.",
+    });
+  }
+
   const idProduto = inteiroPositivo(
-    modo === "somar" ? req.body.id_produto : req.params.idProduto
+    modo === "somar" ? req.body?.id_produto : req.params.idProduto,
   );
 
-  const quantidade = inteiroPositivo(req.body.quantidade ?? 1);
+  const quantidade = inteiroPositivo(req.body?.quantidade ?? 1);
 
-  if (!idProduto)
-    return res.status(400).json({ mensagem: "Informe um produto válido." });
-
-  if (!quantidade || quantidade > MAX_QUANTIDADE)
+  if (!idProduto) {
     return res.status(400).json({
-      mensagem: "Quantidade deve estar entre 1 e 99."
+      mensagem: "Informe um produto válido.",
     });
+  }
+
+  if (!quantidade || quantidade > MAX_QUANTIDADE) {
+    return res.status(400).json({
+      mensagem: "A quantidade deve estar entre 1 e 99.",
+    });
+  }
 
   let conexao;
-  let transacao = false;
+  let transacaoIniciada = false;
 
   try {
     conexao = await pool.getConnection();
 
     await conexao.beginTransaction();
-    transacao = true;
+    transacaoIniciada = true;
 
-    const [produtos] = await conexao.execute(
-      "SELECT id_produto, estoque FROM produtos WHERE id_produto = ? FOR UPDATE",
-      [idProduto]
+    // Bloqueia o produto durante a operação
+    const produto = await CarrinhoModel.buscarProdutoComBloqueio(
+      idProduto,
+      conexao,
     );
 
-    if (!produtos.length) {
+    if (!produto) {
       await conexao.rollback();
-      transacao = false;
+      transacaoIniciada = false;
 
       return res.status(404).json({
-        mensagem: "Produto não encontrado."
+        mensagem: "Produto não encontrado.",
       });
     }
 
-    const [itens] = await conexao.execute(
-      `SELECT id_carrinho, quantidade
-       FROM carrinho
-       WHERE id_cliente = ? AND id_produto = ?
-       ORDER BY id_carrinho
-       LIMIT 1 FOR UPDATE`,
-      [req.cliente.id_cliente, idProduto]
+    // Busca o produto no carrinho
+    const item = await CarrinhoModel.buscarPorProduto(
+      idCliente,
+      idProduto,
+      conexao,
     );
 
-    const quantidadeAtual = itens[0] ? Number(itens[0].quantidade) : 0;
+    const quantidadeAtual = item ? Number(item.quantidade) : 0;
 
     const novaQuantidade =
-      modo === "somar"
-        ? quantidadeAtual + quantidade
-        : quantidade;
+      modo === "somar" ? quantidadeAtual + quantidade : quantidade;
 
-    if (
-      novaQuantidade > MAX_QUANTIDADE ||
-      novaQuantidade > Number(produtos[0].estoque)
-    ) {
+    if (novaQuantidade > MAX_QUANTIDADE) {
       await conexao.rollback();
-      transacao = false;
+      transacaoIniciada = false;
 
-      return res.status(409).json({
-        mensagem: `Quantidade indisponível. Estoque: ${produtos[0].estoque}.`
+      return res.status(400).json({
+        mensagem: "A quantidade máxima permitida é 99.",
       });
     }
 
-    if (itens[0]) {
-      await conexao.execute(
-        "UPDATE carrinho SET quantidade = ? WHERE id_carrinho = ?",
-        [novaQuantidade, itens[0].id_carrinho]
+    if (novaQuantidade > Number(produto.estoque)) {
+      await conexao.rollback();
+      transacaoIniciada = false;
+
+      return res.status(409).json({
+        mensagem: `Estoque insuficiente. Disponível: ${produto.estoque}.`,
+      });
+    }
+
+    let idCarrinho;
+
+    if (item) {
+      await CarrinhoModel.atualizarQuantidade(
+        idCliente,
+        item.id_carrinho,
+        novaQuantidade,
+        conexao,
       );
+
+      idCarrinho = item.id_carrinho;
     } else {
-      await conexao.execute(
-        `INSERT INTO carrinho (id_cliente, id_produto, quantidade)
-         VALUES (?, ?, ?)`,
-        [req.cliente.id_cliente, idProduto, novaQuantidade]
+      idCarrinho = await CarrinhoModel.adicionar(
+        idCliente,
+        idProduto,
+        novaQuantidade,
+        conexao,
       );
     }
 
     await conexao.commit();
-    transacao = false;
+    transacaoIniciada = false;
 
-    return res.status(itens[0] ? 200 : 201).json({
-      mensagem: "Carrinho atualizado.",
+    return res.status(item ? 200 : 201).json({
+      mensagem: "Carrinho atualizado com sucesso.",
+      id_carrinho: idCarrinho,
       id_produto: idProduto,
-      quantidade: novaQuantidade
+      quantidade: novaQuantidade,
     });
-  } catch (e) {
-    if (conexao && transacao)
+  } catch (erro) {
+    if (conexao && transacaoIniciada) {
       await conexao.rollback().catch(() => {});
+    }
 
-    return next(e);
+    return next(erro);
   } finally {
-    if (conexao) conexao.release();
+    if (conexao) {
+      conexao.release();
+    }
   }
 }
 

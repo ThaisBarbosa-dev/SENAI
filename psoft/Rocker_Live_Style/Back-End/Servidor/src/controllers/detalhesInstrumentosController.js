@@ -1,141 +1,202 @@
+"use strict";
 
-const { pool } = require("../config/database");
+const DetalhesInstrumentosModel = require("../models/detalhesInstrumentosModel");
+
+function validarId(valor) {
+    if (
+        typeof valor !== "string" ||
+        !/^[1-9]\d*$/.test(valor.trim())
+    ) {
+        return null;
+    }
+
+    const numero = Number(valor);
+
+    return Number.isSafeInteger(numero) ? numero : null;
+}
+
+function validarEhKit(valor) {
+    if (valor === true || valor === 1 || valor === "1") {
+        return 1;
+    }
+
+    if (valor === false || valor === 0 || valor === "0") {
+        return 0;
+    }
+
+    return null;
+}
 
 const DetalhesInstrumentosController = {
-  async buscarPorProduto(req, res, next) {
-    try {
-      const id = Number(req.params.idProduto);
 
-      if (!Number.isInteger(id) || id < 1)
-        return res.status(400).json({
-          mensagem: "ID do produto inválido."
-        });
+    // GET: LISTAR TODOS OS DETALHES
+    async listar(req, res, next) {
+        try {
+            const instrumentos = await DetalhesInstrumentosModel.listar();
 
-      const [resultado] = await pool.execute(
-        `SELECT di.id_produto, p.nome_produto,
-                di.personalizacao, di.eh_kit
-         FROM detalhes_instrumentos di
-         INNER JOIN produtos p ON p.id_produto = di.id_produto
-         WHERE di.id_produto = ?`,
-        [id]
-      );
+            return res.status(200).json({
+                mensagem: "Detalhes dos instrumentos encontrados.",
+                dados: instrumentos
+            });
 
-      if (!resultado.length)
-        return res.status(404).json({
-          mensagem: "Detalhes do instrumento não encontrados."
-        });
+        } catch (erro) {
+            return next(erro);
+        }
+    },
 
-      return res.json(resultado[0]);
-    } catch (e) {
-      return next(e);
+
+    // GET: BUSCAR DETALHES POR PRODUTO
+    async buscarPorProduto(req, res, next) {
+        try {
+            const idProduto = validarId(req.params.idProduto);
+
+            if (!idProduto) {
+                return res.status(400).json({
+                    mensagem: "ID do produto inválido."
+                });
+            }
+
+            const instrumento =
+                await DetalhesInstrumentosModel.buscarPorProduto(idProduto);
+
+            if (!instrumento) {
+                return res.status(404).json({
+                    mensagem: "Detalhes do instrumento não encontrados."
+                });
+            }
+
+            return res.status(200).json({
+                mensagem: "Detalhes encontrados.",
+                dados: instrumento
+            });
+
+        } catch (erro) {
+            return next(erro);
+        }
+    },
+
+
+    // POST: CADASTRAR DETALHES DO INSTRUMENTO
+    async criar(req, res, next) {
+        try {
+            const idProduto = validarId(req.body?.id_produto);
+
+            const personalizacao =
+                typeof req.body?.personalizacao === "string"
+                    ? req.body.personalizacao.trim()
+                    : "";
+
+            const ehKit = validarEhKit(req.body?.eh_kit);
+
+            if (!idProduto || !personalizacao || personalizacao.length > 150 || ehKit === null) {
+                return res.status(400).json({
+                    mensagem: "Informe produto, personalização e tipo de kit válidos."
+                });
+            }
+
+            await DetalhesInstrumentosModel.criar({
+                id_produto: idProduto,
+                personalizacao,
+                eh_kit: ehKit
+            });
+
+            return res.status(201).json({
+                mensagem: "Detalhes do instrumento cadastrados.",
+                id_produto: idProduto
+            });
+
+        } catch (erro) {
+            if (erro.code === "ER_DUP_ENTRY") {
+                return res.status(409).json({
+                    mensagem: "O produto já possui detalhes de instrumento."
+                });
+            }
+
+            if (
+                erro.code === "ER_NO_REFERENCED_ROW_2" ||
+                erro.code === "ER_NO_REFERENCED_ROW"
+            ) {
+                return res.status(404).json({
+                    mensagem: "Produto não encontrado."
+                });
+            }
+
+            return next(erro);
+        }
+    },
+
+
+    // PUT: ATUALIZAR DETALHES DO INSTRUMENTO
+    async atualizar(req, res, next) {
+        try {
+            const idProduto = validarId(req.params.idProduto);
+
+            const personalizacao =
+                typeof req.body?.personalizacao === "string"
+                    ? req.body.personalizacao.trim()
+                    : "";
+
+            const ehKit = validarEhKit(req.body?.eh_kit);
+
+            if (!idProduto || !personalizacao || personalizacao.length > 150 || ehKit === null) {
+                return res.status(400).json({
+                    mensagem: "Informe dados válidos para atualização."
+                });
+            }
+
+            const instrumentoExistente =
+                await DetalhesInstrumentosModel.buscarPorProduto(idProduto);
+
+            if (!instrumentoExistente) {
+                return res.status(404).json({
+                    mensagem: "Detalhes do instrumento não encontrados."
+                });
+            }
+
+            await DetalhesInstrumentosModel.atualizar(idProduto, {
+                personalizacao,
+                eh_kit: ehKit
+            });
+
+            return res.status(200).json({
+                mensagem: "Detalhes do instrumento atualizados."
+            });
+
+        } catch (erro) {
+            return next(erro);
+        }
+    },
+
+
+    // DELETE: EXCLUIR DETALHES DO INSTRUMENTO
+    async excluir(req, res, next) {
+        try {
+            const idProduto = validarId(req.params.idProduto);
+
+            if (!idProduto) {
+                return res.status(400).json({
+                    mensagem: "ID do produto inválido."
+                });
+            }
+
+            const quantidadeRemovida =
+                await DetalhesInstrumentosModel.excluir(idProduto);
+
+            if (!quantidadeRemovida) {
+                return res.status(404).json({
+                    mensagem: "Detalhes do instrumento não encontrados."
+                });
+            }
+
+            return res.status(200).json({
+                mensagem: "Detalhes do instrumento excluídos."
+            });
+
+        } catch (erro) {
+            return next(erro);
+        }
     }
-  },
 
-  async criar(req, res, next) {
-    try {
-      const id = Number(req.body.id_produto);
-      const personalizacao = String(req.body.personalizacao || "").trim();
-      const ehKit = req.body.eh_kit ? 1 : 0;
-
-      if (
-        !Number.isInteger(id) ||
-        id < 1 ||
-        !personalizacao ||
-        personalizacao.length > 150
-      ) {
-        return res.status(400).json({
-          mensagem: "Informe produto e personalização válidos."
-        });
-      }
-
-      await pool.execute(
-        `INSERT INTO detalhes_instrumentos
-         (id_produto, personalizacao, eh_kit)
-         VALUES (?, ?, ?)`,
-        [id, personalizacao, ehKit]
-      );
-
-      return res.status(201).json({
-        mensagem: "Detalhes do instrumento cadastrados.",
-        id_produto: id
-      });
-    } catch (e) {
-      if (e.code === "ER_DUP_ENTRY")
-        return res.status(409).json({
-          mensagem: "O produto já possui detalhes de instrumento."
-        });
-
-      if (e.code === "ER_NO_REFERENCED_ROW_2")
-        return res.status(404).json({
-          mensagem: "Produto não encontrado."
-        });
-
-      return next(e);
-    }
-  },
-
-  async atualizar(req, res, next) {
-    try {
-      const id = Number(req.params.idProduto);
-      const personalizacao = String(req.body.personalizacao || "").trim();
-      const ehKit = req.body.eh_kit ? 1 : 0;
-
-      if (
-        !Number.isInteger(id) ||
-        id < 1 ||
-        !personalizacao ||
-        personalizacao.length > 150
-      ) {
-        return res.status(400).json({ mensagem: "Dados inválidos." });
-      }
-
-      const [resultado] = await pool.execute(
-        `UPDATE detalhes_instrumentos
-         SET personalizacao = ?, eh_kit = ?
-         WHERE id_produto = ?`,
-        [personalizacao, ehKit, id]
-      );
-
-      if (!resultado.affectedRows) {
-        const [existente] = await pool.execute(
-          "SELECT id_produto FROM detalhes_instrumentos WHERE id_produto = ?",
-          [id]
-        );
-
-        if (!existente.length)
-          return res.status(404).json({
-            mensagem: "Detalhes não encontrados."
-          });
-      }
-
-      return res.json({ mensagem: "Detalhes atualizados." });
-    } catch (e) {
-      return next(e);
-    }
-  },
-
-  async excluir(req, res, next) {
-    try {
-      const id = Number(req.params.idProduto);
-
-      if (!Number.isInteger(id) || id < 1)
-        return res.status(400).json({ mensagem: "ID inválido." });
-
-      const [resultado] = await pool.execute(
-        "DELETE FROM detalhes_instrumentos WHERE id_produto = ?",
-        [id]
-      );
-
-      if (!resultado.affectedRows)
-        return res.status(404).json({
-          mensagem: "Detalhes não encontrados."
-        });
-
-      return res.json({ mensagem: "Detalhes excluídos." });
-    } catch (e) {
-      return next(e);
-    }
-  }
 };
 
 module.exports = DetalhesInstrumentosController;

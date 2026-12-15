@@ -1,14 +1,13 @@
-//o create deve estar linkado com o html de cadastro de produtos,
+
+"use strict";
 
 const ProdutoModel = require("../models/produtoModel");
 
 const ProdutoController = {
 
     // GET: LISTAR TODOS OS PRODUTOS
-    async listarTudo(req, res, next) {
-
+    async listar(req, res, next) {
         try {
-
             const produtos = await ProdutoModel.listar();
 
             return res.status(200).json({
@@ -17,18 +16,13 @@ const ProdutoController = {
             });
 
         } catch (erro) {
-
             return next(erro);
-
         }
     },
 
-
-    // GET: BUSCAR UM PRODUTO
+    // GET: BUSCAR PRODUTO PELO ID
     async buscarPorId(req, res, next) {
-
         try {
-
             const id = Number(req.params.id);
 
             if (!Number.isInteger(id) || id <= 0) {
@@ -50,18 +44,13 @@ const ProdutoController = {
             });
 
         } catch (erro) {
-
             return next(erro);
-
         }
     },
 
-
     // POST: CADASTRAR PRODUTO
     async criar(req, res, next) {
-
         try {
-
             const {
                 id_categoria,
                 nome_produto,
@@ -83,7 +72,9 @@ const ProdutoController = {
             const categoria = Number(id_categoria);
             const valor = Number(preco);
             const quantidade = Number(estoque);
-            const nome = String(nome_produto).trim();
+            const nome = typeof nome_produto === "string"
+                ? nome_produto.trim()
+                : "";
 
             if (!Number.isInteger(categoria) || categoria <= 0) {
                 return res.status(400).json({
@@ -122,23 +113,18 @@ const ProdutoController = {
             });
 
         } catch (erro) {
-
             return next(erro);
-
         }
     },
 
-
     // PUT: ATUALIZAR PRODUTO
     async atualizar(req, res, next) {
-
         try {
-
             const id = Number(req.params.id);
 
             if (!Number.isInteger(id) || id <= 0) {
                 return res.status(400).json({
-                    mensagem: "ID inválido."
+                    mensagem: "ID do produto inválido."
                 });
             }
 
@@ -163,7 +149,9 @@ const ProdutoController = {
             const categoria = Number(id_categoria);
             const valor = Number(preco);
             const quantidade = Number(estoque);
-            const nome = String(nome_produto).trim();
+            const nome = typeof nome_produto === "string"
+                ? nome_produto.trim()
+                : "";
 
             if (
                 !Number.isInteger(categoria) ||
@@ -180,41 +168,39 @@ const ProdutoController = {
                 });
             }
 
-            const resultado = await ProdutoModel.atualizar(id, {
+            // Verifica se o produto existe antes de atualizar.
+            const produtoExistente = await ProdutoModel.buscarPorId(id);
+
+            if (!produtoExistente) {
+                return res.status(404).json({
+                    mensagem: "Produto não encontrado."
+                });
+            }
+
+            await ProdutoModel.atualizar(id, {
                 id_categoria: categoria,
                 nome_produto: nome,
                 preco: valor,
                 estoque: quantidade
             });
 
-            if (!resultado) {
-                return res.status(404).json({
-                    mensagem: "Produto não encontrado."
-                });
-            }
-
             return res.status(200).json({
                 mensagem: "Produto atualizado com sucesso."
             });
 
         } catch (erro) {
-
             return next(erro);
-
         }
     },
 
-
     // DELETE: EXCLUIR PRODUTO
     async excluir(req, res, next) {
-
         try {
-
             const id = Number(req.params.id);
 
             if (!Number.isInteger(id) || id <= 0) {
                 return res.status(400).json({
-                    mensagem: "ID inválido."
+                    mensagem: "ID do produto inválido."
                 });
             }
 
@@ -231,9 +217,7 @@ const ProdutoController = {
             });
 
         } catch (erro) {
-
             return next(erro);
-
         }
     }
 
